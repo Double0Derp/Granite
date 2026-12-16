@@ -1,5 +1,7 @@
 # Granite
 
+https://granitelauncher.com
+
 A faster Minecraft 26.4 server that still runs Fabric mods, and a launcher that plays with it and hosts a server for your friends.
 
 | Folder | What it is |
@@ -12,7 +14,7 @@ A faster Minecraft 26.4 server that still runs Fabric mods, and a launcher that 
 ## Publish
 
 1. Push this folder to a new GitHub repository.
-2. **Site:** in the repository's Settings, open Pages and choose "Deploy from a branch", branch `main`, folder `/docs`. The site finds the repository from its own address, so its download links work without editing. On a custom domain, put `owner/repo` in the `granite-repo` meta tag in `docs/index.html`.
+2. **Site:** in the repository's Settings, open Pages and choose "Deploy from a branch", branch `main`, folder `/docs`. The site is served at https://granitelauncher.com (set by `docs/CNAME`); its download links read the repository from the `granite-repo` meta tag in `docs/index.html`.
 3. **Release:** push a tag, for example `git tag v0.4.0 && git push origin v0.4.0`. The workflow builds the jars and the launcher for every system, including the Windows installer, and publishes them as a pre-release with `SHA256SUMS.txt`.
 
 ## Build locally
