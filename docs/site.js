@@ -72,55 +72,120 @@
   } else { play(); }
 }());
 
-// ------------------------------------------------------------ download links
-// The repository is read from <meta name="granite-repo">, or from the GitHub Pages address <owner>.github.io/<repo>/.
+// ------------------------------------------------------------ downloads
+// Links point at the newest release on GitHub. Without JavaScript, or if GitHub can't be reached,
+// every file link goes to the releases page instead.
 (function downloads() {
-  let repo = document.querySelector('meta[name=granite-repo]').content.trim();
-  const host = location.hostname;
-  if (!repo && host.endsWith('.github.io')) {
-    const owner = host.split('.')[0];
-    const first = location.pathname.split('/').filter(Boolean)[0];
-    repo = `${owner}/${first || host}`;
-  }
-  const line = document.getElementById('release-line');
-  if (!repo) { line.textContent = 'Download links appear here once the site is published on GitHub Pages.'; return; }
-
+  const repo = document.querySelector('meta[name=granite-repo]').content.trim();
   const releases = `https://github.com/${repo}/releases`;
-  document.querySelectorAll('[data-repo-link]').forEach((a) => { a.href = `https://github.com/${repo}`; });
-  document.querySelectorAll('a[data-asset]').forEach((a) => { if (a.getAttribute('href') === '#') a.href = releases; });
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => document.querySelectorAll(s);
+  $$('a[data-asset]').forEach((a) => { a.href = releases; });
 
   const patterns = {
-    server: /^granite-[\d.]+-.*\.jar$/,
-    core: /^granite-core-.*\.jar$/,
-    win: /Setup.*\.exe$/,
-    winzip: /-win\.zip$/,
-    macarm: /arm64-mac\.zip$/,
-    macx64: /\d-mac\.zip$|beta-mac\.zip$/,
-    appimage: /\.AppImage$/,
-    targz: /\.tar\.gz$/,
+    win: /^Granite-Launcher-Setup-.+\.exe$/,
+    winzip: /^Granite-Launcher-.+-win-x64\.zip$/,
+    macarm: /^Granite-Launcher-.+-mac-arm64\.zip$/,
+    macx64: /^Granite-Launcher-.+-mac-x64\.zip$/,
+    appimage: /^Granite-Launcher-.+-linux-.+\.AppImage$/,
+    targz: /^Granite-Launcher-.+-linux-x64\.tar\.gz$/,
+    server: /^granite-\d[\w.+-]*\.jar$/,
+    core: /^granite-core-.+\.jar$/,
+    sums: /^SHA256SUMS\.txt$/,
   };
-  fetch(`https://api.github.com/repos/${repo}/releases?per_page=1`, { headers: { Accept: 'application/vnd.github+json' } })
-    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
-    .then((list) => {
-      const rel = list[0];
-      if (!rel) { line.innerHTML = ''; line.append('No release yet. Watch the ', Object.assign(document.createElement('a'), { href: releases, textContent: 'releases page' }), '.'); return; }
-      line.textContent = `Files from ${rel.name || rel.tag_name}, released ${new Date(rel.published_at).toLocaleDateString()}.`;
-      const find = (key) => rel.assets.find((a) => patterns[key].test(a.name));
-      document.querySelectorAll('a[data-asset]').forEach((a) => {
-        let key = a.dataset.asset;
-        if (key === 'launcher') key = detectLauncher();
-        const asset = key && find(key);
-        if (asset) a.href = asset.browser_download_url;
-        else if (a.dataset.asset !== 'launcher') a.href = rel.html_url;
-      });
-    })
-    .catch(() => { /* links stay on the releases page */ });
 
-  function detectLauncher() {
+  function size(bytes) {
+    const mb = bytes / 1048576;
+    return mb < 10 ? `${mb.toFixed(1)} MB` : `${Math.round(mb)} MB`;
+  }
+
+  async function detect() {
     const ua = navigator.userAgent;
-    if (/Windows/.test(ua)) return 'win';
-    if (/Mac OS X/.test(ua)) return null; // Apple silicon vs Intel can't be told apart reliably; use the table.
-    if (/Linux/.test(ua) && !/Android/.test(ua)) return 'appimage';
+    const hints = navigator.userAgentData;
+    if ((hints && hints.mobile) || /Android|iPhone|iPad|iPod|CrOS/.test(ua)) return null;
+    if (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) return null; // iPad asking for the desktop site
+    if (/Windows/.test(ua)) return { os: 'win' };
+    if (/Macintosh|Mac OS X/.test(ua)) {
+      let arch = null;
+      if (hints && hints.getHighEntropyValues) {
+        try { arch = (await hints.getHighEntropyValues(['architecture'])).architecture; } catch (e) { /* unknown */ }
+      }
+      return { os: 'mac', arch };
+    }
+    if (/Linux/.test(ua)) return { os: 'linux' };
     return null;
   }
+
+  // The button and line of text for this computer.
+  function choose(sys, find, version) {
+    const pick = pickFor(sys, find);
+    return pick && Object.assign(pick, { version });
+  }
+  function pickFor(sys, find) {
+    if (!sys) return null;
+    if (sys.os === 'win') {
+      return { asset: find('win'), text: `Download for Windows`, desc: 'Installer for Windows 10 and 11', extra: 'A portable zip is in the table below.', key: 'win' };
+    }
+    if (sys.os === 'mac') {
+      if (sys.arch === 'x86') return { asset: find('macx64'), text: 'Download for Mac with Intel', desc: 'For Macs with an Intel processor', extra: '', key: 'macx64' };
+      const known = sys.arch === 'arm';
+      return {
+        asset: find('macarm'), text: 'Download for Mac',
+        desc: known ? 'For Macs with Apple silicon' : 'For Macs with Apple silicon (M1 or later)', extra: known ? '' : 'Macs with an Intel processor need the Intel download in the table below.',
+        key: 'macarm',
+      };
+    }
+    return { asset: find('appimage'), text: 'Download for Linux', desc: 'AppImage for x86-64 Linux', extra: 'A tar.gz is in the table below.', key: 'appimage' };
+  }
+
+  function fillServerCommand(find) {
+    const jar = find('server');
+    if (jar) $('#server-cmd').textContent = `java -Xms4G -Xmx4G -jar ${jar.name} nogui`;
+  }
+
+  const line = $('#release-line');
+  const ready = detect();
+  fetch(`https://api.github.com/repos/${repo}/releases?per_page=10`, { headers: { Accept: 'application/vnd.github+json' } })
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`GitHub answered ${r.status}`))))
+    .then(async (list) => {
+      const rel = list.find((r) => !r.draft && r.assets.some((a) => patterns.win.test(a.name) || patterns.server.test(a.name)));
+      if (!rel) {
+        line.textContent = 'The first release is being built. ';
+        line.append(Object.assign(document.createElement('a'), { href: releases, textContent: 'Check the releases page' }), ' for its progress.');
+        return;
+      }
+      const find = (key) => rel.assets.find((a) => patterns[key].test(a.name));
+      const version = (rel.tag_name || '').replace(/^v/, '');
+      const date = new Date(rel.published_at).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+      line.textContent = `${rel.name || rel.tag_name}, released ${date}${rel.prerelease ? ' as a beta' : ''}.`;
+
+      $$('a[data-asset]').forEach((a) => {
+        const asset = find(a.dataset.asset);
+        a.href = asset ? asset.browser_download_url : rel.html_url;
+      });
+      $$('[data-size]').forEach((s) => {
+        const asset = find(s.dataset.size);
+        s.textContent = asset ? size(asset.size) : '';
+      });
+      fillServerCommand(find);
+
+      const launcherVersion = ((find('win') || find('appimage') || find('macarm') || {}).name || '').match(/(\d+\.\d+\.\d+[\w.-]*?)(?=-(?:win|mac|linux)|\.exe)/);
+      const pick = choose(await ready, find, launcherVersion ? launcherVersion[1] : version);
+      if (pick && pick.asset) {
+        const main = $('#pick-main');
+        main.href = pick.asset.browser_download_url;
+        main.textContent = pick.text;
+        $('#pick-fine').textContent = `${pick.desc}, version ${pick.version}, ${size(pick.asset.size)}. ${pick.extra}`.trim();
+        $('#pick').hidden = false;
+        const hero = $('#hero-dl');
+        hero.href = pick.asset.browser_download_url;
+        hero.textContent = pick.text;
+        const row = document.querySelector(`tr[data-os="${pick.key.startsWith('mac') ? 'mac' : pick.key === 'appimage' ? 'linux' : 'win'}"]`);
+        if (row) row.classList.add('here');
+      }
+    })
+    .catch(() => {
+      line.textContent = 'Couldn\'t reach GitHub to list the files. ';
+      line.append(Object.assign(document.createElement('a'), { href: releases, textContent: 'Open the releases page' }), ' instead.');
+    });
 }());

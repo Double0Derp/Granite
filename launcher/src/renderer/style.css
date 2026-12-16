@@ -27,14 +27,7 @@ h3 { font-size: 15px; }
 /* sidebar */
 .side { width: 200px; background: var(--bg2); border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 18px 12px; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; padding: 0 8px 22px; }
-.mark {
-  width: 22px; height: 22px; border-radius: 6px;
-  background:
-    radial-gradient(circle at 30% 30%, #f6d6c8 0 1.5px, transparent 2px),
-    radial-gradient(circle at 70% 60%, #2b2b2b 0 1.5px, transparent 2px),
-    radial-gradient(circle at 45% 75%, #fff 0 1px, transparent 1.5px),
-    linear-gradient(135deg, #c97a62, #8d5646);
-}
+.mark { width: 24px; height: 24px; display: block; }
 nav { display: flex; flex-direction: column; gap: 2px; }
 .nav { text-align: left; background: none; border: 0; color: var(--muted); padding: 9px 12px; border-radius: 8px; font: inherit; cursor: pointer; }
 .nav:hover { background: var(--bg3); color: var(--text); }

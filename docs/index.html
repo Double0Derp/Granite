@@ -3,37 +3,52 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Granite: a faster Fabric server for Minecraft 26.4</title>
-<meta name="description" content="Granite replaces fabric-server-launch.jar with one jar that loads worlds faster and still runs your Fabric mods. Plus a launcher that hosts a server for your friends.">
-<!-- Set this if the site is not served from <owner>.github.io/<repo>/, e.g. on a custom domain. -->
+<title>Granite Launcher: Minecraft with faster worlds and a server for your friends</title>
+<meta name="description" content="Granite Launcher plays Minecraft 26.4 with Fabric and speed mods already installed, and hosts a server on your computer that friends can join. Free for Windows, macOS and Linux.">
 <meta name="granite-repo" content="Double0Derp/Granite">
-<link rel="icon" href="img/icon.png">
 <link rel="canonical" href="https://granitelauncher.com/">
-<link rel="stylesheet" href="style.css">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/img/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="theme-color" content="#d4d2cf">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Granite Launcher">
+<meta property="og:url" content="https://granitelauncher.com/">
+<meta property="og:title" content="Granite Launcher">
+<meta property="og:description" content="Minecraft 26.4 with Fabric and faster worlds, plus a server for your friends in the same window.">
+<meta property="og:image" content="https://granitelauncher.com/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A block of pink granite next to the words Granite Launcher">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
 <header class="top">
-  <a class="mark" href="#"><img src="img/icon.png" alt="" width="28" height="28">Granite</a>
-  <nav>
-    <a href="#numbers">Numbers</a>
-    <a href="#server">Server jar</a>
+  <a class="mark" href="/" aria-label="Granite Launcher home"><img src="/img/block-128.png" alt="" width="34" height="34">Granite</a>
+  <nav aria-label="Sections">
     <a href="#launcher">Launcher</a>
-    <a href="#download">Download</a>
-    <a class="gh" href="#" data-repo-link>Source</a>
+    <a href="#speed">Speed</a>
+    <a href="#server">Server jar</a>
+    <a href="#faq">Questions</a>
+    <a href="https://github.com/Double0Derp/Granite">Source</a>
+    <a class="nav-dl" href="#download">Download</a>
   </nav>
 </header>
 
-<main>
+<main id="main">
 <section class="hero">
   <div class="hero-copy">
-    <h1>A faster Minecraft server that still runs your Fabric mods.</h1>
-    <p class="lede">Granite is one jar that replaces <code>fabric-server-launch.jar</code>. It brings Fabric Loader, its own fixes and six speed mods with it, so saved worlds load and new terrain generates in under two thirds of vanilla's time.</p>
+    <h1>Play Minecraft and host the server from one launcher.</h1>
+    <p class="lede">Granite Launcher plays Minecraft 26.4 with Fabric and Granite's speed mods already installed. It also runs a server on your computer and opens the port so friends can join. That server is Granite, which loads worlds in about two thirds of vanilla's time.</p>
     <div class="actions">
-      <a class="btn" data-asset="server" href="#download">Download the server jar</a>
-      <a class="btn quiet" data-asset="launcher" href="#launcher">Get the launcher</a>
+      <a class="btn" id="hero-dl" href="#download">Download Granite Launcher</a>
+      <a class="btn quiet" href="#server">Get the server jar</a>
     </div>
-    <p class="fine">For Minecraft 26.4 and Java 25. It's a beta, so back up your world first.</p>
+    <p class="fine" id="hero-fine">Free for Windows, macOS and Linux. Minecraft: Java Edition required.</p>
   </div>
 
   <figure class="race" aria-labelledby="race-cap">
@@ -48,100 +63,195 @@
       </div>
     </div>
     <figcaption id="race-cap">
-      1,024 chunks and 25,000 entities from a saved world, at the measured times (vanilla 16.7 s, Granite 10.6 s), played four times faster.
+      Loading a saved world of 1,024 chunks and 25,000 entities, at the measured times (vanilla 16.7 s, Granite 10.6 s), played four times faster.
       <button type="button" id="replay">Replay</button>
     </figcaption>
   </figure>
 </section>
 
-<section id="numbers" class="band">
-  <h2>How it compares</h2>
-  <p>Same world, same <code>server.properties</code>, driven only through console commands, on a 2-core test machine with <code>-Xmx3G</code> for the Java servers. Each test ran twice; the table shows the range. Calcite is a native server written from scratch and is included because it's the fastest option we know of. It can't load Fabric mods.</p>
-  <div class="table-wrap">
-  <table>
-    <thead><tr><th scope="col"></th><th scope="col">Vanilla 26.4</th><th scope="col" class="g">Granite</th><th scope="col">Calcite</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Load a saved world<small>1,024 chunks, 25,000 entities</small></th><td>16.6–16.8 s</td><td class="g">10.1–11.1 s</td><td>4.0–4.5 s</td></tr>
-      <tr><th scope="row">Generate new terrain<small>1,024 chunks</small></th><td>34.9–46.7 s</td><td class="g">24.2–25.9 s</td><td>13.0–15.8 s</td></tr>
-      <tr><th scope="row">Time per tick<small>median, 25,000 entities loaded</small></th><td>142–143 ms</td><td class="g">123–126 ms</td><td>160–163 ms</td></tr>
-      <tr><th scope="row">Startup</th><td>10.5–14.9 s</td><td class="g">12.3–16.3 s</td><td>0.4–0.9 s</td></tr>
-      <tr><th scope="row">Peak memory</th><td>1.5–2.0 GB</td><td class="g">1.3–2.0 GB</td><td>0.3–0.7 GB</td></tr>
-      <tr><th scope="row">Runs Fabric mods</th><td>No</td><td class="g">Yes</td><td>No</td></tr>
-    </tbody>
-  </table>
-  </div>
-  <p class="note">Where Granite loses: startup is slower than vanilla because Fabric applies its patches as the game starts, and memory can't drop to native levels while the server runs on Java. On a CPU with more cores, C2ME uses more threads, so loading and generation should improve beyond these 2-core numbers. Chunks loaded by players moving around weren't measured; the tests load chunks with <code>/forceload</code>.</p>
-</section>
-
-<section id="server" class="cols">
-  <div>
-    <h2>The server jar</h2>
-    <ol class="steps">
-      <li>Back up your world.</li>
-      <li>Put the Granite jar in your server folder and remove <code>fabric-server-launch.jar</code>.</li>
-      <li>Start it with Java 25. On the first start it downloads Mojang's <code>server.jar</code> and checks it against Mojang's hash.</li>
-    </ol>
-    <pre><code>java -Xms4G -Xmx4G -jar granite-26.4-0.4.0-beta.jar nogui</code></pre>
-    <p>Your <code>mods/</code>, <code>world/</code> and <code>server.properties</code> stay as they are. If you already have one of the built-in mods in <code>mods/</code>, your copy is used. If a mod of yours conflicts with a built-in one, Moonrise for example, Granite leaves its own out and says so in the log. Any built-in mod can be switched off in <code>granite.properties</code>.</p>
-  </div>
-  <div>
-    <h3>What's inside</h3>
-    <dl class="inside">
-      <dt>Granite Core</dt><dd>Loads a <code>/forceload</code> area in parallel instead of chunk by chunk, builds a loaded villager's AI once instead of three times, remembers stronghold positions between starts, and skips rewriting chunks nobody changed.</dd>
-      <dt>Lithium</dt><dd>Faster game logic. Most of the tick-time lead comes from here.</dd>
-      <dt>C2ME</dt><dd>Loads and generates chunks on several threads. Alpha.</dd>
-      <dt>ScalableLux</dt><dd>Lighting on several threads. Alpha.</dd>
-      <dt>VMP</dt><dd>Handles many players more efficiently.</dd>
-      <dt>FerriteCore, Krypton</dt><dd>Less memory, lighter networking.</dd>
-    </dl>
-    <p class="note">Villager data, block and chest contents, and stronghold positions were checked against vanilla's saves. Single player can use Granite Core as a normal mod; the launcher sets that up for you.</p>
-  </div>
-</section>
-
-<section id="launcher" class="band launcher">
-  <div class="cols">
+<section id="launcher" class="band">
+  <div class="split">
     <div>
       <h2>Granite Launcher</h2>
-      <p>A launcher for Windows, macOS and Linux that plays Minecraft 26.4 with Fabric and the Granite mods already installed, and hosts a Granite server on your own computer.</p>
-      <ul class="plain">
-        <li>Creates a server in a few fields, asks you to accept Mojang's EULA, starts it and shows its console.</li>
-        <li>Asks your router to open the port (UPnP) and shows the address friends should type. If your router can't, it tells you why.</li>
-        <li>“Play on it” starts your game and joins your own server.</li>
-        <li>Stopping, or closing the launcher, saves the world and closes the port again.</li>
-      </ul>
-      <div class="caveat">
-        <h3>Before you download</h3>
-        <p>Signing in to Minecraft from a launcher that isn't Mojang's needs an Azure app that Mojang has approved. Until Granite's app is approved, sign-in stops with “not approved” and you can't start the game from this launcher. Hosting a server works without signing in.</p>
-      </div>
+      <p>One window for playing and for hosting. You sign in with your Microsoft account, press Play, and the launcher sets up everything else: Mojang's own Java runtime, Minecraft 26.4, Fabric Loader and the Granite mods.</p>
+      <dl class="features">
+        <dt>Your own server in a few fields</dt>
+        <dd>Give it a name, choose the game mode, difficulty, port and memory, accept Mojang's EULA, and start it. The console sits underneath, with a box for commands.</dd>
+        <dt>Friends can join without router settings</dt>
+        <dd>The launcher asks your router to open the port (UPnP) and shows the address to send your friends. If the router refuses, or your internet provider shares one address between many homes, it says so and shows the address for people on your own network.</dd>
+        <dt>Play on it</dt>
+        <dd>One button starts your game and joins your own server.</dd>
+        <dt>Closes cleanly</dt>
+        <dd>Stopping the server, or quitting the launcher, saves the world and closes the port again.</dd>
+        <dt>Your mods, your folders</dt>
+        <dd>Drop Fabric mods for 26.4 into the mods folder. Buttons open the mods and game folders directly.</dd>
+      </dl>
     </div>
     <figure class="shot">
-      <img src="img/launcher-server.png" width="1100" height="720" alt="Granite Launcher hosting a server named Friday SMP, showing its addresses, console and a message about the router">
-      <figcaption>Hosting a server in Granite Launcher.</figcaption>
+      <img src="/img/launcher-server.png" width="1100" height="720" alt="Granite Launcher hosting a server named Friday SMP, showing the addresses to share, the console and a message about the router" loading="lazy">
+      <figcaption>Hosting a server in Granite Launcher on Linux.</figcaption>
     </figure>
   </div>
 </section>
 
-<section id="download">
-  <h2>Download</h2>
-  <p id="release-line">Files come from the latest release on GitHub.</p>
-  <table class="dl">
+<section id="speed">
+  <h2>How much faster</h2>
+  <p>Same world and the same <code>server.properties</code> for every server, driven only through console commands on a 2-core test machine, with <code>-Xmx3G</code> for the Java servers. Each test ran twice; the table shows both results. Calcite, a server written from scratch outside Java, is there because it's the fastest server we know of. It can't load Fabric mods.</p>
+  <div class="table-wrap">
+  <table class="compare">
+    <thead><tr><th scope="col"><span class="sr">Test</span></th><th scope="col">Vanilla 26.4</th><th scope="col" class="g">Granite</th><th scope="col">Calcite</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Server jar</th><td>Any system with Java 25</td><td><a data-asset="server" href="#">granite-26.4 server jar</a></td></tr>
-      <tr><th scope="row">Granite Core mod</th><td>Fabric 26.4, client or server</td><td><a data-asset="core" href="#">granite-core jar</a></td></tr>
-      <tr><th scope="row">Launcher for Windows</th><td>Installer or portable zip</td><td><a data-asset="win" href="#">Installer</a> <a data-asset="winzip" href="#">Zip</a></td></tr>
-      <tr><th scope="row">Launcher for macOS</th><td>Apple silicon or Intel</td><td><a data-asset="macarm" href="#">Apple silicon</a> <a data-asset="macx64" href="#">Intel</a></td></tr>
-      <tr><th scope="row">Launcher for Linux</th><td>x86-64</td><td><a data-asset="appimage" href="#">AppImage</a> <a data-asset="targz" href="#">tar.gz</a></td></tr>
+      <tr><th scope="row">Load a saved world<small>1,024 chunks, 25,000 entities</small></th><td data-label="Vanilla 26.4">16.6–16.8 s</td><td class="g" data-label="Granite">10.1–11.1 s</td><td data-label="Calcite">4.0–4.5 s</td></tr>
+      <tr><th scope="row">Generate new terrain<small>1,024 chunks</small></th><td data-label="Vanilla 26.4">34.9–46.7 s</td><td class="g" data-label="Granite">24.2–25.9 s</td><td data-label="Calcite">13.0–15.8 s</td></tr>
+      <tr><th scope="row">Time per tick<small>median, with 25,000 entities loaded</small></th><td data-label="Vanilla 26.4">142–143 ms</td><td class="g" data-label="Granite">123–126 ms</td><td data-label="Calcite">160–163 ms</td></tr>
+      <tr><th scope="row">Startup</th><td data-label="Vanilla 26.4">10.5–14.9 s</td><td class="g" data-label="Granite">12.3–16.3 s</td><td data-label="Calcite">0.4–0.9 s</td></tr>
+      <tr><th scope="row">Peak memory</th><td data-label="Vanilla 26.4">1.5–2.0 GB</td><td class="g" data-label="Granite">1.3–2.0 GB</td><td data-label="Calcite">0.3–0.7 GB</td></tr>
+      <tr><th scope="row">Runs Fabric mods</th><td data-label="Vanilla 26.4">No</td><td class="g" data-label="Granite">Yes</td><td data-label="Calcite">No</td></tr>
     </tbody>
   </table>
-  <p class="note">The macOS build isn't signed by Apple yet. The first time, right-click the app and choose Open. Checksums are in <code>SHA256SUMS.txt</code> on the release page.</p>
+  </div>
+  <p class="note">Where Granite loses: it starts more slowly than vanilla, because Fabric applies its patches while the game starts, and a server running on Java can't use as little memory as a native one. On a CPU with more cores, C2ME uses more threads, so loading and generation should improve beyond these 2-core results. The tests load chunks with <code>/forceload</code>; chunks loaded by players walking around weren't measured.</p>
+</section>
+
+<section id="server" class="band">
+  <div class="split">
+    <div>
+      <h2>Already run a server? Use the jar.</h2>
+      <p>Granite is one jar that replaces <code>fabric-server-launch.jar</code>. It carries Fabric Loader, Granite's own fixes and six speed mods, and it runs in a single process with nothing else to install.</p>
+      <ol class="steps">
+        <li>Back up your world.</li>
+        <li>Put the Granite jar in your server folder and remove <code>fabric-server-launch.jar</code>.</li>
+        <li>Start it with Java 25. The first time, it downloads Mojang's <code>server.jar</code> and checks it against Mojang's published hash.</li>
+      </ol>
+      <pre><code id="server-cmd">java -Xms4G -Xmx4G -jar granite-26.4-0.4.0-beta.jar nogui</code></pre>
+      <p>Your <code>mods/</code>, <code>world/</code> and <code>server.properties</code> stay as they are. If you already have one of the built-in mods in <code>mods/</code>, your copy is used. If one of your mods conflicts with a built-in one, Moonrise for example, Granite leaves its own out and says so in the log. Any built-in mod can be switched off in <code>granite.properties</code>.</p>
+    </div>
+    <div>
+      <h3>What's inside</h3>
+      <dl class="inside">
+        <dt>Granite Core</dt><dd>Loads a <code>/forceload</code> area in parallel instead of one chunk at a time, builds a loaded villager's brain once instead of three times, remembers stronghold positions between starts, and skips rewriting chunks nobody changed.</dd>
+        <dt>Lithium</dt><dd>Faster game logic. Most of the tick-time lead comes from here.</dd>
+        <dt>C2ME</dt><dd>Loads and generates chunks on several threads. Alpha.</dd>
+        <dt>ScalableLux</dt><dd>Lighting on several threads. Alpha.</dd>
+        <dt>VMP</dt><dd>Handles many players more efficiently.</dd>
+        <dt>FerriteCore and Krypton</dt><dd>Less memory and lighter networking.</dd>
+      </dl>
+      <p class="note">Villager data, blocks, chest contents and stronghold positions were checked against vanilla's own saves. Granite Core also works as a normal Fabric mod in single player; the launcher installs it for you.</p>
+    </div>
+  </div>
+</section>
+
+<section id="account">
+  <div class="split">
+    <div>
+      <h2>Your account stays yours</h2>
+      <p>You sign in on Microsoft's own website. The launcher shows a short code, you enter it at microsoft.com, and Microsoft hands the launcher a token for Minecraft. The launcher never sees your password.</p>
+      <p>The sign-in is kept on your computer, encrypted with your system's keychain. If your system doesn't have one, the launcher keeps it in memory only and you sign in again next time. Signing out deletes it.</p>
+    </div>
+    <div>
+      <h3>What the launcher connects to</h3>
+      <ul class="plain">
+        <li>Microsoft, Xbox Live and Minecraft's services, to sign you in and check that you own the game.</li>
+        <li>Mojang's download servers, for the game, its Java runtime and its assets.</li>
+        <li>Fabric's servers, for Fabric Loader.</li>
+        <li>Your router on your own network, only when you host a server and let it open the port.</li>
+      </ul>
+      <p>Nothing else. No ads, no analytics, no accounts of ours. Details are in the <a href="/privacy/">privacy policy</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section id="download" class="band">
+  <div class="dl-head">
+    <img class="dl-block" src="/img/block-640.webp" width="640" height="640" alt="">
+    <div>
+      <h2>Download</h2>
+      <p id="release-line">Files come from the latest release on GitHub.</p>
+      <div class="pick" id="pick" hidden>
+        <a class="btn" id="pick-main" href="#files">Download</a>
+        <p class="fine" id="pick-fine"></p>
+      </div>
+      <div class="status">
+        <h3>Before you install</h3>
+        <p>Playing needs Mojang to approve Granite's Microsoft sign-in. Until that approval comes, signing in stops with a “not approved” message and the game can't be started from the launcher. Hosting a server works now, with no sign-in.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-wrap" id="files">
+  <table class="dl">
+    <thead><tr><th scope="col">For</th><th scope="col">Needs</th><th scope="col">Files</th></tr></thead>
+    <tbody>
+      <tr data-os="win"><th scope="row">Windows</th><td>Windows 10 or 11, 64-bit</td><td><a data-asset="win" href="#">Installer</a><span class="size" data-size="win"></span> <a data-asset="winzip" href="#">Portable zip</a><span class="size" data-size="winzip"></span></td></tr>
+      <tr data-os="mac"><th scope="row">macOS</th><td>macOS 13 Ventura or later</td><td><a data-asset="macarm" href="#">Apple silicon</a><span class="size" data-size="macarm"></span> <a data-asset="macx64" href="#">Intel</a><span class="size" data-size="macx64"></span></td></tr>
+      <tr data-os="linux"><th scope="row">Linux</th><td>x86-64</td><td><a data-asset="appimage" href="#">AppImage</a><span class="size" data-size="appimage"></span> <a data-asset="targz" href="#">tar.gz</a><span class="size" data-size="targz"></span></td></tr>
+      <tr><th scope="row">Server jar</th><td>Any system with Java 25</td><td><a data-asset="server" href="#">Granite server</a><span class="size" data-size="server"></span></td></tr>
+      <tr><th scope="row">Granite Core mod</th><td>Fabric for 26.4, client or server</td><td><a data-asset="core" href="#">Granite Core</a><span class="size" data-size="core"></span></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">The launcher installs Java and Minecraft by itself; you don't need Java to run it. To check a download, compare it with <a data-asset="sums" href="#">SHA256SUMS.txt</a>. Older versions are on the <a data-releases href="https://github.com/Double0Derp/Granite/releases">releases page</a>.</p>
+</section>
+
+<section id="faq">
+  <h2>Questions</h2>
+  <div class="faq">
+    <details>
+      <summary>Is Granite made by Mojang or Microsoft?</summary>
+      <p>No. Granite is an independent project. It isn't an official Minecraft product and isn't approved by or associated with Mojang or Microsoft.</p>
+    </details>
+    <details>
+      <summary>Do I need to own Minecraft?</summary>
+      <p>Yes. To play, you sign in with the Microsoft account that owns Minecraft: Java Edition. Hosting a server doesn't need a sign-in, but everyone who joins it needs their own copy of the game, because servers check accounts with Mojang by default.</p>
+    </details>
+    <details>
+      <summary>Which versions of Minecraft does it support?</summary>
+      <p>Minecraft: Java Edition 26.4. Bedrock Edition isn't supported.</p>
+    </details>
+    <details>
+      <summary>Can I use my own mods?</summary>
+      <p>Yes, any Fabric mod built for 26.4. Put it in the mods folder; the launcher has a button that opens it. If you add a mod that does the same job as one of the built-in ones, Granite uses yours or leaves its own out and notes it in the log.</p>
+    </details>
+    <details>
+      <summary>Does the server jar run Paper or Spigot plugins?</summary>
+      <p>No. Granite runs Fabric mods. Plugins written for Paper, Spigot or Bukkit need one of those servers.</p>
+    </details>
+    <details>
+      <summary>Do I need to install Java?</summary>
+      <p>Not for the launcher: it downloads the same Java runtime Mojang's launcher uses. To run the server jar on its own, you need Java 25.</p>
+    </details>
+    <details>
+      <summary>My friends can't join my server. What now?</summary>
+      <p>The launcher tells you why the port couldn't be opened. The usual causes are UPnP being switched off in your router's settings, or an internet provider that shares one public address between several homes. You can switch UPnP on, forward the server's TCP port in your router by hand, or play with friends on your own network using the local address the launcher shows.</p>
+    </details>
+    <details>
+      <summary>Will it harm my world?</summary>
+      <p>Granite is a beta, so back up your world before you switch. In testing, blocks, chest contents, villagers and stronghold positions matched what vanilla saved, and the world saved correctly when the server was stopped. If something looks wrong, please report it on GitHub.</p>
+    </details>
+    <details>
+      <summary>macOS won't open the app.</summary>
+      <p>The Mac version isn't notarized by Apple yet, so macOS warns you the first time. Open System Settings, go to Privacy &amp; Security, and click Open Anyway next to the message about Granite Launcher.</p>
+    </details>
+    <details>
+      <summary>Where do I report a bug or ask for help?</summary>
+      <p>Open an issue on <a href="https://github.com/Double0Derp/Granite/issues">GitHub</a>. Include your operating system and, for server problems, the log from the console.</p>
+    </details>
+  </div>
 </section>
 </main>
 
-<footer>
+<footer class="foot">
+  <div class="foot-brand"><img src="/img/block-128.png" alt="" width="28" height="28"><span>Granite</span></div>
+  <nav aria-label="Site">
+    <a href="/privacy/">Privacy</a>
+    <a href="/terms/">Terms</a>
+    <a href="https://github.com/Double0Derp/Granite">Source code</a>
+    <a href="https://github.com/Double0Derp/Granite/issues">Report a problem</a>
+  </nav>
   <p>Granite bundles Fabric Loader, Lithium, C2ME, ScalableLux, VMP, FerriteCore and Krypton under their own licences; see <code>THIRD-PARTY.md</code> in each download.</p>
-  <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
+  <p>NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p>
 </footer>
 
-<script src="site.js"></script>
+<script src="/site.js"></script>
 </body>
 </html>

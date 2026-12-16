@@ -39,32 +39,36 @@
       "target": [
         "AppImage",
         "tar.gz"
-      ]
+      ],
+      "syncDesktopName": true
     },
     "win": {
       "target": [
         "nsis",
         "zip"
       ],
-      "signAndEditExecutable": false,
       "icon": "build/icon.ico"
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Granite-Launcher-Setup-${version}.${ext}"
     },
     "mac": {
       "category": "public.app-category.games",
       "target": [
         "zip"
       ],
-      "identity": null
+      "identity": "-",
+      "hardenedRuntime": false
     },
     "icon": "build/icon.png",
     "directories": {
       "buildResources": "build",
       "output": "dist"
     },
-    "publish": []
-  }
+    "publish": [],
+    "artifactName": "Granite-Launcher-${version}-${os}-${arch}.${ext}"
+  },
+  "desktopName": "granite-launcher.desktop"
 }

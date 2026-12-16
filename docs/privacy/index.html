@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy | Granite Launcher</title>
+<meta name="description" content="What Granite Launcher, the Granite server jar and this website do with your data.">
+<link rel="canonical" href="https://granitelauncher.com/privacy/">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/img/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="theme-color" content="#d4d2cf">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="mark" href="/" aria-label="Granite Launcher home"><img src="/img/block-128.png" alt="" width="34" height="34">Granite</a>
+  <nav aria-label="Site">
+    <a href="/#launcher">Launcher</a>
+    <a href="/#faq">Questions</a>
+    <a href="https://github.com/Double0Derp/Granite">Source</a>
+    <a class="nav-dl" href="/#download">Download</a>
+  </nav>
+</header>
+
+<main id="main" class="doc">
+  <h1>Privacy policy</h1>
+  <p class="updated">Last updated 16 December 2026.</p>
+
+  <p>This policy covers Granite Launcher, the Granite server jar, the Granite Core mod and this website, granitelauncher.com. Granite is an independent project. It has no user accounts, no servers that collect data, no advertising and no analytics. The short version: what the launcher learns about you stays on your computer.</p>
+
+  <h2>Signing in with Microsoft</h2>
+  <p>To play Minecraft, Granite Launcher signs you in with your Microsoft account. The launcher shows a code, and you enter it on Microsoft's own website. Your password goes only to Microsoft; the launcher never sees it.</p>
+  <p>After you sign in, the launcher receives these from Microsoft, Xbox Live and Minecraft's services:</p>
+  <ul>
+    <li>sign-in tokens that let it start Minecraft as you and stay signed in, requested with the permissions <code>XboxLive.signin</code> and <code>offline_access</code>;</li>
+    <li>your Minecraft player name and player ID (UUID), and whether your account owns Minecraft: Java Edition.</li>
+  </ul>
+  <p>These are stored only on your computer, in the launcher's own folder, encrypted with your operating system's protected storage (Keychain on macOS, the Data Protection API on Windows, the system secret store on Linux). If your system has no protected storage, the launcher keeps them in memory and forgets them when it closes. Signing out deletes them. They are never sent to Granite or to anyone other than the Microsoft, Xbox Live and Minecraft services they come from.</p>
+  <p>When you press Play, the launcher passes your sign-in to Minecraft in the same way Mojang's launcher does. The launcher's log replaces the token with <code>&lt;token&gt;</code>.</p>
+  <p>Microsoft's handling of your account is covered by the <a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>.</p>
+
+  <h2>What the launcher connects to</h2>
+  <ul>
+    <li><strong>login.microsoftonline.com</strong>, <strong>user.auth.xboxlive.com</strong>, <strong>xsts.auth.xboxlive.com</strong> and <strong>api.minecraftservices.com</strong>, to sign you in and check that you own the game.</li>
+    <li><strong>piston-meta.mojang.com</strong>, <strong>launchermeta.mojang.com</strong> and Mojang's download servers, including <strong>resources.download.minecraft.net</strong>, for Minecraft, its Java runtime and its assets.</li>
+    <li><strong>meta.fabricmc.net</strong> and <strong>maven.fabricmc.net</strong>, for Fabric Loader.</li>
+    <li>Your router, on your own network, only when you host a server with automatic port opening switched on. The launcher asks the router to forward the server's port and to tell it your public address, and asks it to close the port again when the server stops.</li>
+  </ul>
+  <p>It sends a <code>GraniteLauncher</code> user agent with these requests. It does not check for updates, send crash reports or contact any server run by Granite. Minecraft itself, once started, talks to Mojang and Microsoft as it always does.</p>
+
+  <h2>Servers you host</h2>
+  <p>A server you host runs on your computer and stores its world, settings and logs in the launcher's folder. Players who join connect straight to your computer, so they can see your public IP address, and the server's log records the names and IP addresses of players who join, as every Minecraft server does. None of this is sent to Granite.</p>
+
+  <h2>The server jar and Granite Core</h2>
+  <p>The Granite server jar downloads Mojang's <code>server.jar</code> from Mojang the first time it starts and checks it against Mojang's published hash. Granite adds no other connections. Granite Core makes none.</p>
+
+  <h2>This website</h2>
+  <p>granitelauncher.com is hosted by GitHub Pages. GitHub receives your IP address when you load a page and may keep it for security; see the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub General Privacy Statement</a>. To list the current downloads, the home page asks GitHub's API (<strong>api.github.com</strong>) for the latest release, directly from your browser. Downloads come from GitHub. The site sets no cookies, stores nothing in your browser and loads no fonts, scripts or trackers from anywhere else.</p>
+
+  <h2>Children</h2>
+  <p>Granite collects no personal information from anyone, children included. Microsoft's rules for child accounts apply to signing in; a child account may need a parent's permission to play online.</p>
+
+  <h2>Changes and questions</h2>
+  <p>If this policy changes, the new version is published here with a new date, and every earlier version stays in the <a href="https://github.com/Double0Derp/Granite/commits/main/docs/privacy/index.html">history on GitHub</a>. Questions go to the <a href="https://github.com/Double0Derp/Granite/issues">Granite issue tracker</a>.</p>
+</main>
+
+<footer class="foot">
+  <nav aria-label="Footer">
+    <a href="/">Home</a>
+    <a href="/terms/">Terms</a>
+    <a href="https://github.com/Double0Derp/Granite">Source code</a>
+  </nav>
+  <p>NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p>
+</footer>
+</body>
+</html>
