@@ -16,7 +16,7 @@ A faster Minecraft 26.4 server that still runs Fabric mods, and a launcher that 
 
 1. Push this folder to a new GitHub repository.
 2. **Site:** in the repository's Settings, open Pages and choose "Deploy from a branch", branch `main`, folder `/docs`. The site is served at https://granitelauncher.com (set by `docs/CNAME`). Its download buttons read the newest release from GitHub's API, using the repository named in the `granite-repo` meta tag in `docs/index.html`, and pick the right file for the visitor's system.
-3. **Release:** push a tag, for example `git tag v0.4.0 && git push origin v0.4.0`. The workflow builds the jars and the launcher for every system, including the Windows installer, and publishes them as a pre-release with `SHA256SUMS.txt`.
+3. **Release:** on GitHub, open Actions, choose "Build and release", click "Run workflow" and enter the version tag, for example `v0.4.0`. Pushing that tag (`git tag v0.4.0 && git push origin v0.4.0`) does the same. The workflow builds the jars and the launcher for every system, including the Windows installer, and publishes them as a pre-release with `SHA256SUMS.txt`. The website's download buttons pick up the new files by themselves.
 
 ## Build locally
 
