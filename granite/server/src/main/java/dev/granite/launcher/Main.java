@@ -32,7 +32,7 @@ import java.util.zip.ZipFile;
  */
 @SuppressWarnings("unchecked")
 public final class Main {
-    static final String VERSION = "0.4.0-beta";
+    static final String VERSION = "0.4.1-beta";
     static final String MC = "26.4";
     static final Path HOME = Path.of(".granite");
 
@@ -290,16 +290,37 @@ public final class Main {
      * generation there. On a first start, Granite sets C2ME's default to C2ME's own formula but never below 2.
      * An existing config/c2me.toml is never touched.
      */
+    /** Mid-tick chunk tasks: measured ~20% faster loading of an entity-heavy world (see README). 1 ms. */
+    static final String MID_TICK = "1000000";
+
+    /**
+     * Granite's C2ME defaults: at least 2 worker threads (C2ME picks 1 on 2-core hosts) and chunk tasks run
+     * during the tick as well as between ticks. Written into a new config; in an existing one, only options
+     * still at "default" are changed, so anything a server owner set stays as it is.
+     */
     private static void writeC2meDefaults(List<Path> addMods) {
         boolean c2me = false;
         for (Path p : addMods) if (p.getFileName().toString().startsWith("c2me")) c2me = true;
         Path file = Path.of("config", "c2me.toml");
-        if (!c2me || Files.exists(file)) return;
+        if (!c2me) return;
         try {
-            Files.createDirectories(file.getParent());
-            Files.writeString(file, "version = 3\n"
-                + "defaultGlobalExecutorParallelismExpression = \"max(2, min(if(is_smt_probably_enabled, cores, max((cores * 0.75) - 1, cores - 4)) - if(is_client, 1, 0), ((mem_gb - (if(is_client, 1.0, 0.5))) * 3.0)))\"\n");
-        } catch (IOException ignored) { }
+            if (!Files.exists(file)) {
+                Files.createDirectories(file.getParent());
+                Files.writeString(file, "version = 3\n"
+                    + "defaultGlobalExecutorParallelismExpression = \"max(2, min(if(is_smt_probably_enabled, cores, max((cores * 0.75) - 1, cores - 4)) - if(is_client, 1, 0), ((mem_gb - (if(is_client, 1.0, 0.5))) * 3.0)))\"\n"
+                    + "[generalOptimizations]\n"
+                    + "midTickChunkTasksInterval = " + MID_TICK + "\n");
+                return;
+            }
+            String text = Files.readString(file);
+            String updated = text.replaceAll("(?m)^(\\s*midTickChunkTasksInterval\\s*=\\s*)\"default\"", "$1" + MID_TICK);
+            if (!updated.equals(text)) {
+                Files.writeString(file, updated);
+                log("Turned on C2ME mid-tick chunk tasks in config/c2me.toml (was at its default)");
+            }
+        } catch (IOException e) {
+            log("Could not write config/c2me.toml: " + e.getMessage());
+        }
     }
 
     // ---------------------------------------------------------------- IO helpers
