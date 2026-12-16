@@ -8,3 +8,4 @@ granite/server/bundle/libs/*.jar
 granite/server/bundle/mods/*.jar
 launcher/resources/**/*.jar
 launcher-mods/
+__pycache__/
