@@ -1,5 +1,63 @@
 'use strict';
 
+// ------------------------------------------------------------ granite slabs
+// Draws polished pink granite into each canvas.grain: the same mineral grains as the logo
+// (feldspar, quartz, biotite), seeded so the stone looks the same on every visit.
+(function slabs() {
+  const canvases = document.querySelectorAll('canvas.grain');
+  if (!canvases.length) return;
+  const GROUND = '#6a453d';
+  const GRAINS = [ // colour, share, size
+    ['#84544a', 0.30, 1.3], ['#996455', 0.14, 1.1], ['#523530', 0.22, 1.0],
+    ['#2c201f', 0.18, 0.75], ['#b9a397', 0.04, 0.65], ['#76696a', 0.05, 0.9],
+  ];
+  function rng(seed) {
+    return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  function draw(c) {
+    const box = c.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, Math.round(box.width)), h = Math.max(1, Math.round(box.height));
+    if (c.width === Math.round(w * dpr) && c.height === Math.round(h * dpr)) return;
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    const ctx = c.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = GROUND; ctx.fillRect(0, 0, w, h);
+    const rand = rng(Number(c.dataset.seed) || 1);
+    const count = Math.round((w * h) / 26);
+    for (let i = 0; i < count; i++) {
+      let r = rand(), g = GRAINS[0];
+      for (const k of GRAINS) { if ((r -= k[1]) <= 0) { g = k; break; } g = k; }
+      const size = g[2] * (0.9 + rand() * 2.6);
+      const x = rand() * (w + 8) - 4, y = rand() * (h + 8) - 4;
+      const n = 5 + Math.floor(rand() * 3), rot = rand() * Math.PI * 2, stretch = 0.55 + rand() * 0.6;
+      ctx.beginPath();
+      for (let j = 0; j < n; j++) {
+        const a = (j / n) * Math.PI * 2 + (rand() - 0.5) * 0.5;
+        const d = size * (0.65 + rand() * 0.35);
+        const px = Math.cos(a) * d, py = Math.sin(a) * d * stretch;
+        const X = x + px * Math.cos(rot) - py * Math.sin(rot), Y = y + px * Math.sin(rot) + py * Math.cos(rot);
+        if (j) ctx.lineTo(X, Y); else ctx.moveTo(X, Y);
+      }
+      ctx.fillStyle = g[0]; ctx.fill();
+    }
+    // polish: one broad, soft reflection across the slab
+    const sheen = ctx.createLinearGradient(0, 0, w, h);
+    sheen.addColorStop(0, 'rgba(255,255,255,0)');
+    sheen.addColorStop(0.55, 'rgba(255,255,255,0)');
+    sheen.addColorStop(0.7, 'rgba(255,240,232,0.07)');
+    sheen.addColorStop(0.85, 'rgba(255,255,255,0)');
+    ctx.fillStyle = sheen; ctx.fillRect(0, 0, w, h);
+  }
+  const redraw = () => canvases.forEach(draw);
+  redraw();
+  let t = 0;
+  if ('ResizeObserver' in window) {
+    const ro = new ResizeObserver(() => { clearTimeout(t); t = setTimeout(redraw, 120); });
+    canvases.forEach((c) => ro.observe(c));
+  }
+}());
+
 // ------------------------------------------------------------ chunk race
 // Two 32x32 grids fill in at the measured load times, sped up 4x.
 (function race() {
@@ -140,10 +198,10 @@
 
   function fillServerCommand(find) {
     const jar = find('server');
-    if (jar) $('#server-cmd').textContent = `java -Xms4G -Xmx4G -jar ${jar.name} nogui`;
+    if (jar && $('#server-cmd')) $('#server-cmd').textContent = `java -Xms4G -Xmx4G -jar ${jar.name} nogui`;
   }
 
-  const line = $('#release-line');
+  const line = $('#release-line') || document.createElement('p');
   const ready = detect();
   fetch(`https://api.github.com/repos/${repo}/releases?per_page=10`, { headers: { Accept: 'application/vnd.github+json' } })
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`GitHub answered ${r.status}`))))
@@ -171,13 +229,13 @@
 
       const launcherVersion = ((find('win') || find('appimage') || find('macarm') || {}).name || '').match(/(\d+\.\d+\.\d+[\w.-]*?)(?=-(?:win|mac|linux)|\.exe)/);
       const pick = choose(await ready, find, launcherVersion ? launcherVersion[1] : version);
-      if (pick && pick.asset) {
+      if (pick && pick.asset && $('#pick')) {
         const main = $('#pick-main');
         main.href = pick.asset.browser_download_url;
         main.textContent = pick.text;
         $('#pick-fine').textContent = `${pick.desc}, version ${pick.version}, ${size(pick.asset.size)}. ${pick.extra}`.trim();
         $('#pick').hidden = false;
-        const hero = $('#hero-dl');
+        const hero = $('#hero-dl') || document.createElement('a');
         hero.href = pick.asset.browser_download_url;
         hero.textContent = pick.text;
         const row = document.querySelector(`tr[data-os="${pick.key.startsWith('mac') ? 'mac' : pick.key === 'appimage' ? 'linux' : 'win'}"]`);
