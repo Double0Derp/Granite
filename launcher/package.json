@@ -1,0 +1,70 @@
+{
+  "name": "granite-launcher",
+  "productName": "Granite Launcher",
+  "version": "0.1.0-beta",
+  "description": "Minecraft launcher for Granite: fast single player and one-click server hosting",
+  "main": "src/main.js",
+  "license": "MIT",
+  "author": "Granite",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/run-all.js",
+    "dist:linux": "electron-builder --linux AppImage tar.gz",
+    "dist:win": "electron-builder --win nsis zip",
+    "dist:mac": "electron-builder --mac zip"
+  },
+  "dependencies": {
+    "undici": "^7.16.0"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "dev.granite.launcher",
+    "productName": "Granite Launcher",
+    "files": [
+      "src/**/*",
+      "package.json",
+      "build/icon-256.png"
+    ],
+    "extraResources": [
+      {
+        "from": "resources",
+        "to": "granite"
+      }
+    ],
+    "linux": {
+      "category": "Game",
+      "target": [
+        "AppImage",
+        "tar.gz"
+      ]
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "zip"
+      ],
+      "signAndEditExecutable": false,
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "category": "public.app-category.games",
+      "target": [
+        "zip"
+      ],
+      "identity": null
+    },
+    "icon": "build/icon.png",
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "publish": []
+  }
+}

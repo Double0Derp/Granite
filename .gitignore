@@ -1,0 +1,10 @@
+# build output
+granite/**/build/
+granite/.gradle/
+launcher/node_modules/
+launcher/dist/
+# fetched by granite/scripts/fetch_bundle.py
+granite/server/bundle/libs/*.jar
+granite/server/bundle/mods/*.jar
+launcher/resources/**/*.jar
+launcher-mods/

@@ -1,2 +1,41 @@
 # Granite
-A Fabric compatible server and client core built on speed
+
+A faster Minecraft 26.4 server that still runs Fabric mods, and a launcher that plays with it and hosts a server for your friends.
+
+| Folder | What it is |
+|---|---|
+| `granite/` | The Granite server jar (replaces `fabric-server-launch.jar`) and Granite Core, the Fabric mod with Granite's own fixes. Java 25, Gradle. |
+| `launcher/` | Granite Launcher for Windows, macOS and Linux. Electron. |
+| `docs/` | The website, ready for GitHub Pages. |
+| `.github/workflows/release.yml` | Builds everything and publishes a release when you push a tag. |
+
+## Publish
+
+1. Push this folder to a new GitHub repository.
+2. **Site:** in the repository's Settings, open Pages and choose "Deploy from a branch", branch `main`, folder `/docs`. The site finds the repository from its own address, so its download links work without editing. On a custom domain, put `owner/repo` in the `granite-repo` meta tag in `docs/index.html`.
+3. **Release:** push a tag, for example `git tag v0.4.0 && git push origin v0.4.0`. The workflow builds the jars and the launcher for every system, including the Windows installer, and publishes them as a pre-release with `SHA256SUMS.txt`.
+
+## Build locally
+
+```sh
+# Granite (needs Java 25)
+python3 granite/scripts/fetch_bundle.py --launcher launcher/resources/mods
+cd granite && ./gradlew :core:jar :server:jar
+
+# Launcher (needs Node 22)
+cp granite/server/build/libs/granite-*.jar launcher/resources/server/granite-server.jar
+cp granite/core/build/libs/granite-core-*.jar launcher/resources/mods/
+cd launcher && npm ci && npm test && npm start
+```
+
+`fetch_bundle.py` downloads the third-party jars Granite ships (Fabric Loader, Mixin, ASM and the speed mods) from their official sources and checks them against the hashes pinned in `granite/server/bundle/bundle.json`.
+
+## Microsoft sign-in in the launcher
+
+The launcher signs in with its own Azure app registration. Create one in the Azure portal (personal Microsoft accounts, public client flows on), then apply for Minecraft API access at https://aka.ms/mce-reviewappid. Until Mojang approves it, sign-in stops with "not approved". Enter the app ID in the launcher's Settings. Server hosting works without signing in.
+
+## Licence
+
+Third-party components keep their own licences: see `granite/server/bundle/THIRD-PARTY.md` and `launcher/resources/THIRD-PARTY.md`. Choose a licence for Granite's own code before publishing.
+
+Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.

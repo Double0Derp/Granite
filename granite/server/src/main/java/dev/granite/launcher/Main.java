@@ -1,0 +1,374 @@
+package dev.granite.launcher;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.Reader;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.security.MessageDigest;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Properties;
+import java.util.Set;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
+
+/**
+ * Granite server jar. One jar, one JVM: Fabric Loader, the Granite Core mod and the performance mods are all
+ * inside it, and Fabric's KnotServer is started in this same process, exactly like fabric-server-launch.jar.
+ * The only thing fetched from the network is Mojang's own server.jar (it cannot be redistributed).
+ */
+@SuppressWarnings("unchecked")
+public final class Main {
+    static final String VERSION = "0.4.0-beta";
+    static final String MC = "26.4";
+    static final Path HOME = Path.of(".granite");
+
+    /** Built-in mod id | user mod id pairs that crash together without declaring it. */
+    static final Set<String> KNOWN_CLASHES = Set.of("vmp|moonrise", "c2me|moonrise", "scalablelux|moonrise", "scalablelux|starlight");
+
+    public static void main(String[] args) throws Exception {
+        if (Runtime.version().feature() < 25) {
+            System.err.println("[Granite] Minecraft " + MC + " needs Java 25 or newer. You are running Java " + Runtime.version() + ".");
+            System.exit(1);
+        }
+        List<String[]> index = readIndex();
+        Properties cfg = loadConfig(index);
+
+        Path serverJar = Path.of(fabricLauncherProps().getProperty("serverJar", "server.jar"));
+        ensureVanillaServer(serverJar);
+
+        Set<String> userModIds = scanModIds(Path.of("mods"));
+        Set<String> userBreaks = scanRelations(Path.of("mods"));
+        List<Path> addMods = new ArrayList<>();
+        for (String[] mod : index) {
+            String key = mod[0], entry = mod[2];
+            String name = entry.substring(entry.lastIndexOf('/') + 1);
+            if (!bool(cfg, "mod." + key, Boolean.parseBoolean(mod[1]))) continue;
+            Path out = extract(entry, HOME.resolve("mods").resolve(name));
+            Set<String> ids = scanModIds(out);
+            Set<String> same = new HashSet<>(ids);
+            same.retainAll(userModIds);
+            if (!same.isEmpty()) { log(name + " is already in mods/, using your copy."); continue; }
+            Set<String> clash = new HashSet<>(ids);
+            clash.retainAll(userBreaks);
+            Set<String> theirs = scanRelations(out);
+            theirs.retainAll(userModIds);
+            for (String id : ids) for (String user : userModIds) if (KNOWN_CLASHES.contains(id + "|" + user)) theirs.add(user);
+            if (!clash.isEmpty() || !theirs.isEmpty()) {
+                log("Leaving out built-in " + key + ": it doesn't work together with " + (theirs.isEmpty() ? "a mod in mods/" : String.join(", ", theirs)) + ".");
+                continue;
+            }
+            addMods.add(out);
+        }
+        pruneStale(HOME.resolve("mods"), addMods);
+
+        writeC2meDefaults(addMods);
+        System.setProperty("fabric.gameJarPath", serverJar.toAbsolutePath().toString());
+        if (!addMods.isEmpty()) {
+            StringBuilder b = new StringBuilder();
+            for (Path p : addMods) {
+                if (b.length() > 0) b.append(java.io.File.pathSeparator);
+                b.append(p.toAbsolutePath());
+            }
+            System.setProperty("fabric.addMods", b.toString());
+        }
+        System.setProperty("granite.version", VERSION);
+        log("Granite " + VERSION + " starting Minecraft " + MC + " (" + addMods.size() + " built-in mods)");
+
+        try {
+            Class<?> knot = Class.forName("net.fabricmc.loader.impl.launch.knot.KnotServer");
+            Method main = knot.getMethod("main", String[].class);
+            main.invoke(null, (Object) args);
+        } catch (InvocationTargetException e) {
+            Throwable t = e.getCause();
+            if (t instanceof Exception) throw (Exception) t;
+            if (t instanceof Error) throw (Error) t;
+            throw e;
+        }
+    }
+
+    // ---------------------------------------------------------------- config
+
+    private static Properties loadConfig(List<String[]> index) throws IOException {
+        Path file = Path.of("granite.properties");
+        Properties p = new Properties();
+        if (Files.exists(file)) {
+            try (Reader r = Files.newBufferedReader(file)) { p.load(r); }
+        }
+        // Add any built-in mod this file doesn't mention yet (new file, or a newer Granite with more mods).
+        StringBuilder add = new StringBuilder();
+        for (String[] mod : index) {
+            if (!p.containsKey("mod." + mod[0])) add.append("mod.").append(mod[0]).append('=').append(mod[1]).append('\n');
+        }
+        if (add.length() > 0) {
+            String head = Files.exists(file) ? "" : "# Granite settings.\n"
+                + "# Built-in mods: set one to false to leave it out. A mod with the same id in mods/ always replaces the built-in copy.\n";
+            Files.writeString(file, (Files.exists(file) ? Files.readString(file) : "") + head + add);
+            try (Reader r = Files.newBufferedReader(file)) { p = new Properties(); p.load(r); }
+        }
+        return p;
+    }
+
+    private static Properties fabricLauncherProps() {
+        Properties p = new Properties();
+        Path f = Path.of("fabric-server-launcher.properties");
+        if (Files.exists(f)) {
+            try (Reader r = Files.newBufferedReader(f)) { p.load(r); } catch (IOException ignored) { }
+        }
+        return p;
+    }
+
+    private static boolean bool(Properties p, String k, boolean def) {
+        String v = p.getProperty(k);
+        return v == null ? def : Boolean.parseBoolean(v.trim());
+    }
+
+    // ---------------------------------------------------------------- vanilla
+
+    private static void ensureVanillaServer(Path jar) throws Exception {
+        Files.createDirectories(HOME);
+        Path cache = HOME.resolve("minecraft-" + MC + ".json");
+        Map<String, Object> version;
+        // Fast path: server.jar already matches the hash saved from Mojang's version info, no network needed.
+        if (Files.exists(cache) && Files.exists(jar)) {
+            try {
+                Map<String, Object> saved = Json.obj(Json.parse(Files.readString(cache)));
+                String sha = (String) Json.obj(Json.obj(saved.get("downloads")).get("server")).get("sha1");
+                Path stamp = HOME.resolve("server-jar.ok");
+                String key = sha + " " + Files.size(jar) + " " + Files.getLastModifiedTime(jar).toMillis();
+                if (Files.exists(stamp) && Files.readString(stamp).equals(key)) return;
+                if (sha.equalsIgnoreCase(hash(jar, "SHA-1"))) { Files.writeString(stamp, key); return; }
+            } catch (Exception ignored) { }
+        }
+        try {
+            Map<String, Object> manifest = Json.obj(Json.parse(getString("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json")));
+            String url = null;
+            for (Object o : Json.arr(manifest.get("versions"))) {
+                Map<String, Object> v = Json.obj(o);
+                if (MC.equals(v.get("id"))) url = (String) v.get("url");
+            }
+            if (url == null) throw new IllegalStateException("Minecraft version " + MC + " does not exist");
+            String text = getString(url);
+            Files.writeString(cache, text);
+            version = Json.obj(Json.parse(text));
+        } catch (IOException e) {
+            if (!Files.exists(cache) && Files.exists(jar)) {
+                log("Offline, using existing " + jar + " without verifying it.");
+                return;
+            }
+            if (!Files.exists(cache)) throw new IOException("Can't reach Mojang to download the server jar and none is saved yet", e);
+            log("Offline, checking " + jar + " against saved version info.");
+            version = Json.obj(Json.parse(Files.readString(cache)));
+        }
+        Map<String, Object> server = Json.obj(Json.obj(version.get("downloads")).get("server"));
+        String sha1 = (String) server.get("sha1");
+        if (Files.exists(jar) && sha1.equalsIgnoreCase(hash(jar, "SHA-1"))) return;
+        if (Files.exists(jar)) log(jar + " is not the Minecraft " + MC + " server, replacing it.");
+        log("Downloading the Minecraft " + MC + " server from Mojang...");
+        download((String) server.get("url"), jar, sha1);
+    }
+
+    // ---------------------------------------------------------------- built-in mods
+
+    private static List<String[]> readIndex() throws IOException {
+        try (InputStream in = Main.class.getResourceAsStream("/granite/mods.index")) {
+            if (in == null) throw new IOException("This Granite jar is missing its mod list");
+            List<String[]> out = new ArrayList<>();
+            for (String line : new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\\R")) {
+                if (!line.isBlank()) out.add(line.trim().split(" ", 3));
+            }
+            return out;
+        }
+    }
+
+    /** Writes a bundled mod to .granite/mods unless an identical copy is already there. */
+    private static String selfStamp;
+
+    /** Identifies this exact Granite jar, so bundled mods are only re-checked after an update. */
+    private static String selfStamp() {
+        if (selfStamp == null) {
+            try {
+                Path self = Path.of(Main.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+                selfStamp = VERSION + " " + Files.size(self) + " " + Files.getLastModifiedTime(self).toMillis();
+            } catch (Exception e) {
+                selfStamp = VERSION + " " + System.nanoTime();
+            }
+        }
+        return selfStamp;
+    }
+
+    private static Path extract(String resource, Path out) throws IOException {
+        Files.createDirectories(out.getParent());
+        Path stamp = out.resolveSibling(out.getFileName() + ".stamp");
+        if (Files.exists(out) && Files.exists(stamp) && Files.readString(stamp).equals(selfStamp())) return out;
+        try (InputStream in = Main.class.getResourceAsStream("/" + resource)) {
+            if (in == null) throw new IOException("Missing from this jar: " + resource);
+            byte[] data = in.readAllBytes();
+            if (!(Files.exists(out) && Files.size(out) == data.length && hashBytes(data).equals(hash(out, "SHA-256")))) {
+                Path tmp = out.resolveSibling(out.getFileName() + ".tmp");
+                Files.write(tmp, data);
+                Files.move(tmp, out, StandardCopyOption.REPLACE_EXISTING);
+            }
+        }
+        Files.writeString(stamp, selfStamp());
+        return out;
+    }
+
+    /** Removes mod jars left behind by an older Granite so two versions never load together. */
+    private static void pruneStale(Path dir, List<Path> keep) {
+        Set<Path> keepAbs = new HashSet<>();
+        for (Path p : keep) keepAbs.add(p.toAbsolutePath());
+        try (DirectoryStream<Path> ds = Files.newDirectoryStream(dir, "*.jar")) {
+            for (Path p : ds) {
+                if (!keepAbs.contains(p.toAbsolutePath())) {
+                    Files.deleteIfExists(p);
+                    Files.deleteIfExists(p.resolveSibling(p.getFileName() + ".stamp"));
+                }
+            }
+        } catch (IOException ignored) { }
+    }
+
+    /** Mod ids that a jar (or every jar in a folder) says it breaks or conflicts with. */
+    private static Set<String> scanRelations(Path path) {
+        Set<String> ids = new HashSet<>();
+        if (Files.isDirectory(path)) {
+            try (DirectoryStream<Path> ds = Files.newDirectoryStream(path, "*.jar")) {
+                for (Path p : ds) ids.addAll(scanRelations(p));
+            } catch (IOException ignored) { }
+            return ids;
+        }
+        if (!Files.isRegularFile(path)) return ids;
+        try (ZipFile zip = new ZipFile(path.toFile())) {
+            ZipEntry entry = zip.getEntry("fabric.mod.json");
+            if (entry == null) return ids;
+            try (InputStream in = zip.getInputStream(entry)) {
+                Map<String, Object> json = Json.obj(Json.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8)));
+                for (String k : new String[] {"breaks", "conflicts"}) {
+                    Object o = json.get(k);
+                    if (o instanceof Map) ids.addAll(((Map<String, Object>) o).keySet());
+                }
+            }
+        } catch (Exception ignored) { }
+        return ids;
+    }
+
+    private static Set<String> scanModIds(Path path) {
+        Set<String> ids = new HashSet<>();
+        if (Files.isDirectory(path)) {
+            try (DirectoryStream<Path> ds = Files.newDirectoryStream(path, "*.jar")) {
+                for (Path p : ds) ids.addAll(scanModIds(p));
+            } catch (IOException ignored) { }
+            return ids;
+        }
+        if (!Files.isRegularFile(path)) return ids;
+        try (ZipFile zip = new ZipFile(path.toFile())) {
+            ZipEntry entry = zip.getEntry("fabric.mod.json");
+            if (entry == null) return ids;
+            try (InputStream in = zip.getInputStream(entry)) {
+                Object id = Json.obj(Json.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8))).get("id");
+                if (id != null) ids.add(id.toString());
+            }
+        } catch (Exception ignored) { }
+        return ids;
+    }
+
+    /**
+     * C2ME picks one worker thread on small hosts (2 to 4 vCPUs without SMT), which measurably slows loading and
+     * generation there. On a first start, Granite sets C2ME's default to C2ME's own formula but never below 2.
+     * An existing config/c2me.toml is never touched.
+     */
+    private static void writeC2meDefaults(List<Path> addMods) {
+        boolean c2me = false;
+        for (Path p : addMods) if (p.getFileName().toString().startsWith("c2me")) c2me = true;
+        Path file = Path.of("config", "c2me.toml");
+        if (!c2me || Files.exists(file)) return;
+        try {
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, "version = 3\n"
+                + "defaultGlobalExecutorParallelismExpression = \"max(2, min(if(is_smt_probably_enabled, cores, max((cores * 0.75) - 1, cores - 4)) - if(is_client, 1, 0), ((mem_gb - (if(is_client, 1.0, 0.5))) * 3.0)))\"\n");
+        } catch (IOException ignored) { }
+    }
+
+    // ---------------------------------------------------------------- IO helpers
+
+    private static final HttpClient HTTP = HttpClient.newBuilder()
+        .followRedirects(HttpClient.Redirect.NORMAL)
+        .connectTimeout(Duration.ofSeconds(15))
+        .build();
+
+    private static String getString(String url) throws IOException {
+        try {
+            HttpResponse<String> r = HTTP.send(request(url), HttpResponse.BodyHandlers.ofString());
+            if (r.statusCode() != 200) throw new IOException("HTTP " + r.statusCode() + " from " + url);
+            return r.body();
+        } catch (InterruptedException e) {
+            throw new IOException(e);
+        }
+    }
+
+    private static void download(String url, Path target, String sha1) throws IOException {
+        if (target.getParent() != null) Files.createDirectories(target.getParent());
+        Path tmp = target.resolveSibling(target.getFileName() + ".part");
+        IOException last = null;
+        for (int attempt = 1; attempt <= 3; attempt++) {
+            try {
+                HttpResponse<Path> r = HTTP.send(request(url), HttpResponse.BodyHandlers.ofFile(tmp));
+                if (r.statusCode() != 200) throw new IOException("HTTP " + r.statusCode() + " from " + url);
+                if (!sha1.equalsIgnoreCase(hash(tmp, "SHA-1"))) throw new IOException("Checksum mismatch for " + url);
+                Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING);
+                return;
+            } catch (IOException e) {
+                last = e;
+            } catch (InterruptedException e) {
+                throw new IOException(e);
+            }
+        }
+        Files.deleteIfExists(tmp);
+        throw last;
+    }
+
+    private static HttpRequest request(String url) {
+        return HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofMinutes(5))
+            .header("User-Agent", "granite/" + VERSION).build();
+    }
+
+    static String hash(Path file, String algo) throws IOException {
+        try {
+            MessageDigest md = MessageDigest.getInstance(algo);
+            try (InputStream in = Files.newInputStream(file)) {
+                byte[] buf = new byte[1 << 16];
+                int n;
+                while ((n = in.read(buf)) > 0) md.update(buf, 0, n);
+            }
+            return hex(md.digest());
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IOException(e);
+        }
+    }
+
+    private static String hashBytes(byte[] data) {
+        try { return hex(MessageDigest.getInstance("SHA-256").digest(data)); }
+        catch (java.security.NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
+    }
+
+    private static String hex(byte[] d) {
+        StringBuilder sb = new StringBuilder();
+        for (byte b : d) sb.append(String.format("%02x", b));
+        return sb.toString();
+    }
+
+    static void log(String msg) { System.out.println("[Granite] " + msg); }
+}

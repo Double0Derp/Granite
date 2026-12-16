@@ -1,0 +1,87 @@
+# Builds Granite and Granite Launcher for every platform.
+# Push a tag like v0.4.0 to publish a GitHub Release; run it by hand to only get build artifacts.
+name: Build and release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  jars:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25' }
+      - name: Fetch bundled libraries and mods
+        run: python3 granite/scripts/fetch_bundle.py --launcher launcher-mods
+      - name: Build Granite
+        working-directory: granite
+        run: ./gradlew :core:jar :server:jar --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jars
+          path: |
+            granite/server/build/libs/*.jar
+            granite/core/build/libs/*.jar
+            launcher-mods/*.jar
+
+  launcher:
+    needs: jars
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, args: '--win nsis zip --x64' }
+          - { os: macos-latest, args: '--mac zip --x64 --arm64' }
+          - { os: ubuntu-latest, args: '--linux AppImage tar.gz --x64' }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: jars, path: jars }
+      - name: Put Granite into the launcher
+        shell: bash
+        run: |
+          mkdir -p launcher/resources/server launcher/resources/mods
+          cp jars/granite/server/build/libs/granite-*.jar launcher/resources/server/granite-server.jar
+          cp jars/granite/core/build/libs/granite-core-*.jar launcher/resources/mods/
+          cp jars/launcher-mods/*.jar launcher/resources/mods/
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Build
+        working-directory: launcher
+        shell: bash
+        run: |
+          npm ci
+          npx electron-builder ${{ matrix.args }} --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launcher-${{ matrix.os }}
+          path: |
+            launcher/dist/*.exe
+            launcher/dist/*.zip
+            launcher/dist/*.AppImage
+            launcher/dist/*.tar.gz
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [jars, launcher]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: out }
+      - name: Collect files
+        run: |
+          mkdir release
+          cp out/jars/granite/server/build/libs/*.jar out/jars/granite/core/build/libs/*.jar release/
+          find out -path '*launcher-*' -type f -exec cp {} release/ \;
+          cd release && for f in *; do mv "$f" "$(echo "$f" | tr ' ' '-')"; done
+          sha256sum * > SHA256SUMS.txt
+      - name: Publish release
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --title "Granite $GITHUB_REF_NAME" --generate-notes --prerelease

@@ -1,0 +1,22 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.granite.core.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "plugin": "dev.granite.core.GraniteMixinPlugin",
+  "mixins": [
+    "PlayerChunkSenderMixin",
+    "ChunkGeneratorStructureStateMixin",
+    "EntityTypeMixin",
+    "LivingEntityMixin",
+    "LivingEntityInvoker",
+    "SimpleRegionStorageMixin",
+    "SerializableChunkDataMixin",
+    "ForceLoadCommandMixin",
+    "ServerLevelForceMixin",
+    "VillagerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

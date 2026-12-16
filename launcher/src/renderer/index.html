@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:">
+<title>Granite Launcher</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside class="side">
+  <div class="brand"><span class="mark"></span><span>Granite</span></div>
+  <nav>
+    <button class="nav on" data-page="play">Play</button>
+    <button class="nav" data-page="servers">Servers</button>
+    <button class="nav" data-page="settings">Settings</button>
+  </nav>
+  <div class="who" id="who"></div>
+</aside>
+
+<main>
+  <!-- PLAY -->
+  <section class="page on" id="page-play">
+    <div class="hero">
+      <div class="hero-text">
+        <p class="eyebrow" id="mc-version">Minecraft</p>
+        <h1>Faster worlds.<br>Same Minecraft.</h1>
+        <p class="sub">Fabric with Granite's speed mods, ready to play. Your own mods go in the mods folder.</p>
+      </div>
+      <div class="hero-actions">
+        <button class="btn primary big" id="play-btn">Play</button>
+        <div class="progress hidden" id="progress"><div class="bar"><i id="progress-bar"></i></div><span id="progress-text"></span></div>
+        <div class="row gap">
+          <button class="btn ghost" id="open-mods">Mods folder</button>
+          <button class="btn ghost" id="open-game">Game folder</button>
+        </div>
+      </div>
+    </div>
+    <div class="note hidden" id="play-error"></div>
+    <div class="card">
+      <h3>Built in</h3>
+      <div class="chips">
+        <span>Granite Core</span><span>Lithium</span><span>C2ME</span><span>ScalableLux</span><span>FerriteCore</span><span>Krypton</span>
+      </div>
+      <p class="muted small">These speed up the world your game runs in single player. Graphics mods like Sodium can be added to the mods folder.</p>
+    </div>
+  </section>
+
+  <!-- SERVERS -->
+  <section class="page" id="page-servers">
+    <div class="split">
+      <div class="list-col">
+        <div class="row between"><h2>Servers</h2><button class="btn small" id="new-server">New</button></div>
+        <div id="server-list" class="server-list"></div>
+      </div>
+      <div class="detail-col" id="server-detail">
+        <div class="empty">Create a server to host a world for your friends.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="page" id="page-settings">
+    <h2>Settings</h2>
+    <div class="card">
+      <h3>Microsoft sign-in</h3>
+      <p class="muted">Granite Launcher signs in with its own Azure app. Mojang must approve that app before Minecraft sign-in works; until then sign-in stops with "not approved".</p>
+      <label>Azure app (client) ID<input id="client-id" spellcheck="false" placeholder="00000000-0000-0000-0000-000000000000"></label>
+      <div class="row gap">
+        <button class="btn" id="save-client">Save</button>
+        <button class="btn ghost" data-url="https://aka.ms/mce-reviewappid">Apply to Mojang</button>
+        <button class="btn ghost" data-url="https://portal.azure.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade">Azure app registrations</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Game memory</h3>
+      <div class="row gap center"><input type="range" id="game-mem" min="2048" step="512"><span id="game-mem-v" class="mono"></span></div>
+    </div>
+    <div class="card">
+      <h3>Files</h3>
+      <div class="row gap"><button class="btn ghost" id="open-data">Open launcher folder</button></div>
+      <p class="muted small" id="about"></p>
+    </div>
+  </section>
+</main>
+
+<!-- Sign-in dialog -->
+<div class="modal hidden" id="signin">
+  <div class="dialog">
+    <h3>Sign in with Microsoft</h3>
+    <p class="muted">Open the page below and enter this code.</p>
+    <div class="code" id="signin-code"></div>
+    <div class="row gap"><button class="btn primary" id="signin-open">Open microsoft.com/link</button><button class="btn ghost" id="signin-copy">Copy code</button></div>
+    <p class="muted small" id="signin-status">Waiting for you to finish signing in…</p>
+    <button class="btn ghost" id="signin-cancel">Cancel</button>
+  </div>
+</div>
+
+<!-- New server dialog -->
+<div class="modal hidden" id="newsrv">
+  <form class="dialog" id="newsrv-form">
+    <h3>New server</h3>
+    <label>Name<input name="name" required maxlength="40" placeholder="Friday SMP"></label>
+    <label>Message on the server list<input name="motd" maxlength="59" placeholder="A Granite server"></label>
+    <div class="grid2">
+      <label>Game mode<select name="gamemode"><option>survival</option><option>creative</option><option>adventure</option></select></label>
+      <label>Difficulty<select name="difficulty"><option>normal</option><option>easy</option><option>hard</option><option>peaceful</option></select></label>
+      <label>Max players<input name="maxPlayers" type="number" min="1" max="200" value="10"></label>
+      <label>Port<input name="port" type="number" min="1024" max="65535" value="25565"></label>
+    </div>
+    <label>World seed (optional)<input name="seed" maxlength="40"></label>
+    <div class="row between"><span class="muted small" id="newsrv-error"></span><div class="row gap"><button type="button" class="btn ghost" id="newsrv-cancel">Cancel</button><button class="btn primary">Create</button></div></div>
+  </form>
+</div>
+
+<!-- EULA dialog -->
+<div class="modal hidden" id="eula">
+  <div class="dialog">
+    <h3>Minecraft EULA</h3>
+    <p>To host a server you have to agree to Mojang's Minecraft End User License Agreement.</p>
+    <button class="btn ghost" data-url="https://aka.ms/MinecraftEULA">Read the EULA</button>
+    <label class="check"><input type="checkbox" id="eula-check"> I agree to the Minecraft EULA</label>
+    <div class="row gap"><button class="btn ghost" id="eula-cancel">Cancel</button><button class="btn primary" id="eula-ok" disabled>Agree and start</button></div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

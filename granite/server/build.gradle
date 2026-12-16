@@ -1,0 +1,66 @@
+plugins { id 'java' }
+version = project.mod_version
+java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
+tasks.withType(JavaCompile).configureEach { it.options.release = 11 }
+
+evaluationDependsOn(':core')
+
+// bundle/libs: Fabric Loader and its libraries, merged into this jar (one JVM, no downloads).
+// bundle/mods: performance mods embedded as-is and handed to Fabric Loader at start.
+// Mods that ship disabled (still inside the jar, switched on in granite.properties).
+def offByDefault = ['moonrise'] as Set
+
+tasks.register('modsIndex') {
+    def out = layout.buildDirectory.file('generated/granite/mods.index')
+    outputs.file(out)
+    inputs.dir('bundle/mods')
+    inputs.property('version', project.version)
+    doLast {
+        def lines = ["granite true granite/mods/granite-core-${project.version}.jar"]
+        fileTree('bundle/mods').files.sort { it.name }.each { f ->
+            def json = new groovy.json.JsonSlurper().parseText(zipTree(f).matching { include 'fabric.mod.json' }.singleFile.text)
+            lines << "${json.id} ${!offByDefault.contains(json.id)} granite/mods/${f.name}"
+        }
+        out.get().asFile.parentFile.mkdirs()
+        out.get().asFile.text = lines.join('\n') + '\n'
+    }
+}
+
+tasks.named('jar', Jar) {
+    archiveFileName = "granite-${project.minecraft_version}-${project.version}.jar"
+    dependsOn 'modsIndex'
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    def coreJar = project(':core').tasks.named('jar').flatMap { it.archiveFile }
+    from(coreJar) { into 'granite/mods'; rename { "granite-core-${project.version}.jar" } }
+    from('bundle/mods') { into 'granite/mods' }
+    from(layout.buildDirectory.file('generated/granite/mods.index')) { into 'granite' }
+    from('bundle/THIRD-PARTY.md') { into 'META-INF' }
+    // Fabric Loader + libraries unpacked into the jar, without signatures or module descriptors.
+    from({ fileTree('bundle/libs').files.sort().collect { zipTree(it) } }) {
+        exclude 'META-INF/MANIFEST.MF', 'META-INF/*.SF', 'META-INF/*.RSA', 'META-INF/*.DSA', 'module-info.class',
+                'META-INF/services/**'
+    }
+    // ServiceLoader files from the libraries must be merged, not overwritten.
+    def services = layout.buildDirectory.dir('generated/services')
+    doFirst {
+        def merged = [:].withDefault { new LinkedHashSet<String>() }
+        fileTree('bundle/libs').files.sort().each { jar ->
+            zipTree(jar).matching { include 'META-INF/services/*' }.each { f ->
+                if (f.isFile()) f.readLines().findAll { it.trim() && !it.startsWith('#') }.each { merged[f.name] << it.trim() }
+            }
+        }
+        def dir = services.get().asFile
+        dir.deleteDir(); new File(dir, 'META-INF/services').mkdirs()
+        merged.each { name, ls -> new File(dir, "META-INF/services/${name}").text = ls.join('\n') + '\n' }
+    }
+    from(services)
+    manifest {
+        attributes 'Main-Class': 'dev.granite.launcher.Main',
+                   'Implementation-Title': 'Granite',
+                   'Granite-Version': project.version,
+                   'Enable-Native-Access': 'ALL-UNNAMED',
+                   'Add-Opens': 'java.base/java.lang java.base/java.util java.base/jdk.internal.misc'
+        // Mixin reads the ASM version from the package's manifest section, so the merged jar must carry it.
+        attributes([ 'Implementation-Title': 'ASM', 'Implementation-Version': '9.10.1' ], 'org/objectweb/asm/')
+    }
+}
