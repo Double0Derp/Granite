@@ -60,7 +60,7 @@
   <p>In testing, blocks, chest contents, villagers and stronghold positions matched what vanilla saved, and the world saved correctly when the server was stopped. It's still a beta: keep backups, and report anything odd on <a href="https://github.com/Double0Derp/Granite/issues">GitHub</a>.</p>
 
   <h2 id="method">How we tested</h2>
-  <p>Every server got the same world and the same <code>server.properties</code>, and was driven only through console commands, on a machine with 2 CPU cores. Java servers ran with <code>-Xmx3G</code>. Each test ran twice.</p>
+  <p>Every server got the same world and the same <code>server.properties</code>, and was driven only through console commands, on a machine with 2 CPU cores. Java servers ran with <code>-Xmx3G</code>. Each test ran three times, with the servers taking turns, so a slow moment on the machine doesn't land on one server only. Plain Fabric is Fabric Loader 0.20.1 with no mods.</p>
   <ul>
     <li><strong>Load a saved world:</strong> from the <code>/forceload</code> command to the moment all 1,024 chunks reported loaded, in a world with 25,000 entities.</li>
     <li><strong>Generate new terrain:</strong> the same, for 1,024 chunks that didn't exist yet.</li>
@@ -68,7 +68,7 @@
     <li><strong>Startup:</strong> from starting the process to the server's “Done” line.</li>
     <li><strong>Peak memory:</strong> the most memory the process held at any point.</li>
   </ul>
-  <p>Chunks loaded by players walking around weren't measured. The <a href="https://github.com/Double0Derp/Granite/blob/main/granite/bench/bench.py">benchmark script</a> is in the source code.</p>
+  <p>Chunks loaded by players walking around weren't measured. The <a href="https://github.com/Double0Derp/Granite/blob/main/granite/bench/compare.py">benchmark script</a> is in the source code, and runs on Windows, macOS and Linux, so you can repeat the tests on your own machine.</p>
 </main>
 
 <footer class="foot">

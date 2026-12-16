@@ -63,8 +63,8 @@
 (function race() {
   const N = 32, SPEED = 4;
   const runs = [
-    { canvas: document.getElementById('c-van'), out: document.getElementById('t-van'), seconds: 16.7 },
-    { canvas: document.getElementById('c-gra'), out: document.getElementById('t-gra'), seconds: 10.6 },
+    { canvas: document.getElementById('c-van'), out: document.getElementById('t-van'), seconds: 15.8 },
+    { canvas: document.getElementById('c-gra'), out: document.getElementById('t-gra'), seconds: 8.6 },
   ];
   if (!runs[0].canvas) return;
 

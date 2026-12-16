@@ -213,7 +213,7 @@ td.g, th.g { color: var(--feldspar-ink); font-weight: 700; }
   .dl th, .dl td { display: block; border: 0; padding: 2px 0; }
   .compare { min-width: 0; }
   .compare thead { display: none; }
-  .compare tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 12px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+  .compare tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 12px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
   .compare th, .compare td { border: 0; padding: 0; white-space: normal; }
   .compare tbody th { grid-column: 1 / -1; padding-bottom: 6px; }
   .compare td::before { content: attr(data-label); display: block; font-size: 13px; font-weight: 400; color: var(--ink-2); }

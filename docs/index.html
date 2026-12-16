@@ -40,7 +40,7 @@
   </header>
   <div class="hero">
     <h1>Play and host Minecraft from one launcher.</h1>
-    <p class="lede">Minecraft 26.4 with Fabric and Granite's speed mods already installed, and a server on your own computer that friends can join. Worlds load in about two thirds of vanilla's time.</p>
+    <p class="lede">Minecraft 26.4 with Fabric and Granite's speed mods already installed, and a server on your own computer that friends can join. Worlds load nearly twice as fast as on plain Fabric.</p>
     <div class="actions">
       <a class="btn" id="hero-dl" href="#download">Download Granite Launcher</a>
       <a class="text-link" href="/server/">Only need the server jar?</a>
@@ -52,14 +52,14 @@
 <main id="main">
 <section id="speed" class="speed">
   <h2>The same world, loaded twice</h2>
-  <p class="intro">A saved world of 1,024 chunks and 25,000 entities, loaded by vanilla 26.4 and by Granite on the same 2-core machine. Replayed at four times speed, at the times we measured.</p>
+  <p class="intro">A saved world of 1,024 chunks and 25,000 entities, loaded by plain Fabric and by Granite on the same 2-core machine. Plain Fabric is what Granite replaces. Replayed at four times speed, at the median times we measured.</p>
   <figure class="race" aria-labelledby="race-cap">
     <div class="board">
-      <canvas id="c-van" width="512" height="512" role="img" aria-label="Chunk grid filling at vanilla's measured speed, 16.7 seconds"></canvas>
-      <p class="board-label">Vanilla 26.4 <output id="t-van">0.0 s</output></p>
+      <canvas id="c-van" width="512" height="512" role="img" aria-label="Chunk grid filling at plain Fabric's measured speed, 15.8 seconds"></canvas>
+      <p class="board-label">Plain Fabric <output id="t-van">0.0 s</output></p>
     </div>
     <div class="board granite">
-      <canvas id="c-gra" width="512" height="512" role="img" aria-label="Chunk grid filling at Granite's measured speed, 10.6 seconds"></canvas>
+      <canvas id="c-gra" width="512" height="512" role="img" aria-label="Chunk grid filling at Granite's measured speed, 8.6 seconds"></canvas>
       <p class="board-label">Granite <output id="t-gra">0.0 s</output></p>
     </div>
     <figcaption id="race-cap">Each square is one chunk. <button type="button" id="replay">Replay</button></figcaption>
@@ -67,19 +67,19 @@
 
   <div class="table-wrap">
   <table class="compare">
-    <caption>Every test ran twice; both results are shown. Calcite is a server written from scratch outside Java and can't load Fabric mods; it's here because it's the fastest server we know of.</caption>
-    <thead><tr><th scope="col"><span class="sr">Test</span></th><th scope="col">Vanilla 26.4</th><th scope="col" class="g">Granite</th><th scope="col">Calcite</th></tr></thead>
+    <caption>Three runs of each test, taking turns, on a 2-core machine; the table shows the range. Plain Fabric is Fabric 0.20.1 with no mods. Calcite is a server written from scratch outside Java and can't load Fabric mods; it's here because it's the fastest server we know of.</caption>
+    <thead><tr><th scope="col"><span class="sr">Test</span></th><th scope="col">Vanilla 26.4</th><th scope="col">Plain Fabric</th><th scope="col" class="g">Granite</th><th scope="col">Calcite</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Load a saved world<small>1,024 chunks, 25,000 entities</small></th><td data-label="Vanilla 26.4">16.6–16.8 s</td><td class="g" data-label="Granite">10.1–11.1 s</td><td data-label="Calcite">4.0–4.5 s</td></tr>
-      <tr><th scope="row">Generate new terrain<small>1,024 chunks</small></th><td data-label="Vanilla 26.4">34.9–46.7 s</td><td class="g" data-label="Granite">24.2–25.9 s</td><td data-label="Calcite">13.0–15.8 s</td></tr>
-      <tr><th scope="row">Time per tick<small>median, 25,000 entities loaded</small></th><td data-label="Vanilla 26.4">142–143 ms</td><td class="g" data-label="Granite">123–126 ms</td><td data-label="Calcite">160–163 ms</td></tr>
-      <tr><th scope="row">Startup</th><td data-label="Vanilla 26.4">10.5–14.9 s</td><td class="g" data-label="Granite">12.3–16.3 s</td><td data-label="Calcite">0.4–0.9 s</td></tr>
-      <tr><th scope="row">Peak memory</th><td data-label="Vanilla 26.4">1.5–2.0 GB</td><td class="g" data-label="Granite">1.3–2.0 GB</td><td data-label="Calcite">0.3–0.7 GB</td></tr>
-      <tr><th scope="row">Runs Fabric mods</th><td data-label="Vanilla 26.4">No</td><td class="g" data-label="Granite">Yes</td><td data-label="Calcite">No</td></tr>
+      <tr><th scope="row">Load a saved world<small>1,024 chunks, 25,000 entities</small></th><td data-label="Vanilla 26.4">12.5–15.6 s</td><td data-label="Plain Fabric">14.8–16.8 s</td><td class="g" data-label="Granite">8.3–8.8 s</td><td data-label="Calcite">4.3–6.0 s</td></tr>
+      <tr><th scope="row">Generate new terrain<small>1,024 chunks</small></th><td data-label="Vanilla 26.4">31.9–33.1 s</td><td data-label="Plain Fabric">34.9–37.4 s</td><td class="g" data-label="Granite">24.4–25.9 s</td><td data-label="Calcite">12.5–15.5 s</td></tr>
+      <tr><th scope="row">Time per tick<small>median, 25,000 entities loaded</small></th><td data-label="Vanilla 26.4">150–158 ms</td><td data-label="Plain Fabric">155–156 ms</td><td class="g" data-label="Granite">125–147 ms</td><td data-label="Calcite">157–191 ms</td></tr>
+      <tr><th scope="row">Startup</th><td data-label="Vanilla 26.4">9.6–11.2 s</td><td data-label="Plain Fabric">9.9–10.6 s</td><td class="g" data-label="Granite">12.3–13.7 s</td><td data-label="Calcite">0.4 s</td></tr>
+      <tr><th scope="row">Peak memory<small>loading the saved world</small></th><td data-label="Vanilla 26.4">1.7–1.8 GB</td><td data-label="Plain Fabric">1.8–1.9 GB</td><td class="g" data-label="Granite">2.1–2.5 GB</td><td data-label="Calcite">0.7 GB</td></tr>
+      <tr><th scope="row">Runs Fabric mods</th><td data-label="Vanilla 26.4">No</td><td data-label="Plain Fabric">Yes</td><td class="g" data-label="Granite">Yes</td><td data-label="Calcite">No</td></tr>
     </tbody>
   </table>
   </div>
-  <p class="note">Granite starts more slowly than vanilla, because Fabric applies its changes while the game starts. With more CPU cores, loading and generation use more threads, so these 2-core results should improve. <a href="/server/#method">How we tested</a></p>
+  <p class="note">Where Granite loses: it starts more slowly, because Fabric applies its changes while the server starts, and it held more memory than vanilla while loading in this test. With more CPU cores, loading and generation use more threads, so these 2-core results should improve. <a href="/server/#method">How we tested</a></p>
 </section>
 
 <section id="launcher" class="launcher">
