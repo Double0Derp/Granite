@@ -311,7 +311,7 @@ public final class Main {
             if (!Files.exists(file)) {
                 Files.createDirectories(file.getParent());
                 Files.writeString(file, "version = 3\n"
-                    + "defaultGlobalExecutorParallelismExpression = \"max(2, min(if(is_smt_probably_enabled, cores, max((cores * 0.75) - 1, cores - 4)) - if(is_client, 1, 0), ((mem_gb - (if(is_client, 1.0, 0.5))) * 3.0)))\"\n"
+                    + "defaultGlobalExecutorParallelismExpression = \"" + c2meThreads() + "\"\n"
                     + "[generalOptimizations]\n"
                     + "midTickChunkTasksInterval = " + MID_TICK + "\n");
                 return;
@@ -325,6 +325,17 @@ public final class Main {
         } catch (IOException e) {
             log("Could not write config/c2me.toml: " + e.getMessage());
         }
+    }
+
+    /**
+     * C2ME's own default thread count, but never below 2, so small machines still load chunks in parallel.
+     * Older C2ME builds (26.1, 1.21.10) use other variables and a different default; they get theirs.
+     */
+    static String c2meThreads() {
+        if ("legacy".equals(BUILD.getProperty("c2meThreads"))) {
+            return "max(2, min(if(is_windows, (cpus / 1.6), (cpus / 1.3)) - if(is_client, 1, 0), ((mem_gb - (if(is_client, 1.0, 0.5))) / 0.6)))";
+        }
+        return "max(2, min(if(is_smt_probably_enabled, cores, max((cores * 0.75) - 1, cores - 4)) - if(is_client, 1, 0), ((mem_gb - (if(is_client, 1.0, 0.5))) * 3.0)))";
     }
 
     private static Properties buildInfo() {

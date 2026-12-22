@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mc: ['26.4', '26.2', '1.21.11']   # one Granite jar per Minecraft version (granite/versions/*.properties)
+        mc: ['26.4', '26.3', '26.2', '26.1', '1.21.11']   # one Granite jar per Minecraft version (granite/versions/*.properties)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
