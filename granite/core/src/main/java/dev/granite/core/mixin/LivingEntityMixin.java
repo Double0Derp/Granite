@@ -33,7 +33,8 @@ public abstract class LivingEntityMixin {
      * Villager.readAdditionalSaveData, packed again and rebuilt by refreshBrain. Keep the saved data
      * instead and let refreshBrain build the brain once from it.
      */
-    @WrapOperation(method = "lambda$readAdditionalSaveData$1", at = @At(value = "INVOKE",
+    // The compiler numbers this lambda differently per version (26.2: $2, 26.4: $1); only one calls makeBrain.
+    @WrapOperation(method = {"lambda$readAdditionalSaveData$1", "lambda$readAdditionalSaveData$2"}, at = @At(value = "INVOKE",
         target = "Lnet/minecraft/world/entity/LivingEntity;makeBrain(Lnet/minecraft/world/entity/ai/Brain$Packed;)Lnet/minecraft/world/entity/ai/Brain;"))
     private Brain<?> granite$deferVillagerBrain(LivingEntity self, Brain.Packed packed, Operation<Brain<?>> original) {
         if ((Object) self instanceof Villager && self.level() instanceof ServerLevel) {
