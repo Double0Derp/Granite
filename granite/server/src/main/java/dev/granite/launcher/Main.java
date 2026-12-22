@@ -3,6 +3,7 @@ package dev.granite.launcher;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Reader;
+import java.io.UncheckedIOException;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.net.URI;
@@ -32,16 +33,19 @@ import java.util.zip.ZipFile;
  */
 @SuppressWarnings("unchecked")
 public final class Main {
-    static final String VERSION = "0.4.1-beta";
-    static final String MC = "26.4";
+    /** Written by the build into granite/build.properties: one jar per Minecraft version. */
+    static final Properties BUILD = buildInfo();
+    static final String VERSION = BUILD.getProperty("version");
+    static final String MC = BUILD.getProperty("minecraft");
+    static final int JAVA = Integer.parseInt(BUILD.getProperty("java"));
     static final Path HOME = Path.of(".granite");
 
     /** Built-in mod id | user mod id pairs that crash together without declaring it. */
     static final Set<String> KNOWN_CLASHES = Set.of("vmp|moonrise", "c2me|moonrise", "scalablelux|moonrise", "scalablelux|starlight");
 
     public static void main(String[] args) throws Exception {
-        if (Runtime.version().feature() < 25) {
-            System.err.println("[Granite] Minecraft " + MC + " needs Java 25 or newer. You are running Java " + Runtime.version() + ".");
+        if (Runtime.version().feature() < JAVA) {
+            System.err.println("[Granite] Minecraft " + MC + " needs Java " + JAVA + " or newer. You are running Java " + Runtime.version() + ".");
             System.exit(1);
         }
         List<String[]> index = readIndex();
@@ -321,6 +325,17 @@ public final class Main {
         } catch (IOException e) {
             log("Could not write config/c2me.toml: " + e.getMessage());
         }
+    }
+
+    private static Properties buildInfo() {
+        Properties p = new Properties();
+        try (InputStream in = Main.class.getResourceAsStream("/granite/build.properties")) {
+            if (in == null) throw new IllegalStateException("granite/build.properties is missing from the jar");
+            p.load(in);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        return p;
     }
 
     // ---------------------------------------------------------------- IO helpers

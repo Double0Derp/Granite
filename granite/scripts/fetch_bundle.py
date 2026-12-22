@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Downloads the third-party jars Granite bundles (pinned in server/bundle/bundle.json) and checks their hashes.
 
-  python3 scripts/fetch_bundle.py                      fills server/bundle/libs and server/bundle/mods
+  python3 scripts/fetch_bundle.py [--mc 26.4]          fills server/bundle/mc<version>/libs and .../mods
   python3 scripts/fetch_bundle.py --launcher DIR       also copies the client-side mods into DIR (the launcher's resources/mods)
 """
 import hashlib, json, os, shutil, sys, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BUNDLE = os.path.join(HERE, '..', 'server', 'bundle')
+MC = sys.argv[sys.argv.index('--mc') + 1] if '--mc' in sys.argv else '26.4'
+BUNDLE = os.path.join(HERE, '..', 'server', 'bundle', 'mc' + MC)
 LAUNCHER_MODS = ('lithium', 'c2me', 'ferritecore', 'krypton', 'ScalableLux')  # VMP is server-only
 
 

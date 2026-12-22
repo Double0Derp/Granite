@@ -8,9 +8,9 @@ Each NAME=FILE is one server. A .jar runs with Java; anything else runs as a pro
 in turn, round after round, so a slow moment on your PC doesn't land on one server only.
 
 Tests (console commands only, no players):
-  load  copies the saved world in world-26.4/ (1,024 chunks, about 25,000 entities) and force-loads it
+  load  copies the saved world (world-26.4/, or the one --world names; 1,024 chunks, about 25,000 entities) and force-loads it
   gen   force-loads the same 1,024 chunks in a brand-new world (seed 12345)
-Measured: startup, time until every chunk is loaded, median tick time afterwards, and peak memory.
+Measured: startup, time until every chunk is loaded, median tick time 30 s afterwards, and peak memory.
 
 Uses only Python's standard library. Results go to results.jsonl and a table at the end.
 """
@@ -18,6 +18,7 @@ import argparse, ctypes, json, os, re, shutil, statistics, subprocess, sys, thre
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 R = 16  # chunks -16..15 on both axes = 1024 chunks
+TICK_AFTER = 30  # seconds after the last chunk loaded before reading tick times
 WINDOWS = os.name == 'nt'
 
 
@@ -139,7 +140,9 @@ def run(template, cmd, scenario, out, world):
         peak_n = max(n for _, n in counts)
         res['entities'] = peak_n
 
-    time.sleep(10)
+    # tick query reports the last 100 ticks. At 150 ms a tick that's 15 s, so wait long enough that none of them
+    # are from loading; until then the reading mixes loading ticks with normal ones.
+    time.sleep(max(0, t0 + (chunks_s or 0) + TICK_AFTER - time.time()))
     mark = len(text())
     send('tick query')
     m = wait_for(r'P50: ([0-9.]+)ms', 10, mark)
@@ -206,14 +209,15 @@ def prepare(name, path, cmd, work):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('servers', nargs='+', help='NAME=FILE, e.g. granite=granite-26.4-0.4.1-beta.jar')
-    ap.add_argument('--java', default='java', help='Java 25 executable')
+    ap.add_argument('--java', default='java', help='Java executable (25 for 26.x, 21 or newer for 1.21.11)')
+    ap.add_argument('--world', default='world-26.4', help='saved world for the load test, next to this script (world-26.4 or world-1.21.11)')
     ap.add_argument('--mem', default='4G', help='maximum heap for Java servers, same for each (default 4G)')
     ap.add_argument('--rounds', type=int, default=3)
     ap.add_argument('--tests', default='load,gen')
     ap.add_argument('--work', default=os.path.join(HERE, 'work'))
     a = ap.parse_args()
 
-    world = os.path.join(HERE, 'world-26.4')
+    world = a.world if os.path.isabs(a.world) else os.path.join(HERE, a.world)
     servers = []
     for s in a.servers:
         name, _, path = s.partition('=')

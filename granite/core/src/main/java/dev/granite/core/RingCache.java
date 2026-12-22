@@ -40,7 +40,7 @@ public final class RingCache {
         b.append(";possible=");
         source.possibleBiomes().stream().map(Holder::getRegisteredName).sorted().forEach(n -> b.append(n).append(','));
         b.append(";samples=");
-        var resolver = source.createUncachedResolver(randomState);
+        var biomes = Compat.biomes(source, randomState);
         long r = levelSeed ^ 0x5DEECE66DL;
         for (int i = 0; i < 384; i++) {
             r = r * 6364136223846793005L + 1442695040888963407L;
@@ -48,7 +48,7 @@ public final class RingCache {
             r = r * 6364136223846793005L + 1442695040888963407L;
             int qz = (int) (r >> 33) % 8192;
             int qy = (i % 6) * 8 - 8;                  // y -32..128
-            Holder<Biome> h = resolver.getNoiseBiome(qx, qy, qz);
+            Holder<Biome> h = biomes.at(qx, qy, qz);
             b.append(h.getRegisteredName()).append('|');
         }
         try {
@@ -80,7 +80,7 @@ public final class RingCache {
         try {
             Files.createDirectories(DIR);
             StringBuilder b = new StringBuilder();
-            for (ChunkPos p : positions) b.append(p.x()).append(',').append(p.z()).append('\n');
+            for (ChunkPos p : positions) b.append(Compat.x(p)).append(',').append(Compat.z(p)).append('\n');
             Path tmp = DIR.resolve(key + ".tmp");
             Files.writeString(tmp, b.toString());
             Files.move(tmp, DIR.resolve(key + ".txt"), StandardCopyOption.REPLACE_EXISTING);

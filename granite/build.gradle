@@ -1,1 +1,17 @@
-// root
+// Granite builds one server jar per Minecraft version: ./gradlew build -Pmc=1.21.11 (default: 26.4).
+// versions/<mc>.properties holds what differs between versions; src/mc<version>/ folders hold the
+// version-specific source files, which replace the shared file with the same path.
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
+}
+
+def mc = providers.gradleProperty('mc').getOrElse('26.4')
+def vfile = file("versions/${mc}.properties")
+if (!vfile.exists()) throw new GradleException("No versions/${mc}.properties: Granite isn't set up for Minecraft ${mc}")
+def vprops = new Properties()
+vfile.withInputStream { vprops.load(it) }
+
+allprojects {
+    vprops.each { k, v -> ext.set(k, v) }
+    layout.buildDirectory = file("build/mc${mc}")
+}

@@ -1,18 +1,44 @@
-plugins {
-    id 'net.fabricmc.fabric-loom' version "${loom_version}"
-}
+apply plugin: project.loom_plugin
 version = project.mod_version
 group = 'dev.granite'
-base { archivesName = 'granite-core' }
+base { archivesName = "granite-core-mc${project.minecraft_version}" }
 repositories { mavenCentral() }
+
+def mcSrc = file("src/mc${project.minecraft_version}")
+
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    if (project.loom_plugin.endsWith('-remap')) {
+        mappings loom.officialMojangMappings()
+        modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+        // MixinExtras' injectors only get refmap entries (and so survive remapping) with its processor.
+        annotationProcessor "io.github.llamalad7:mixinextras-fabric:0.5.5"
+    } else {
+        implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    }
     compileOnly "io.github.llamalad7:mixinextras-fabric:0.5.5"
 }
-processResources {
-    inputs.property 'version', project.version
-    filesMatching('fabric.mod.json') { expand 'version': project.version }
+
+// Version-specific files in src/mc<version>/ replace the shared file with the same path;
+// src/mc<version>/exclude.txt lists shared files that version doesn't use.
+def excluded = new File(mcSrc, 'exclude.txt').with { it.exists() ? it.readLines()*.trim().findAll { it && !it.startsWith('#') } as Set : [] as Set }
+sourceSets.main {
+    java.exclude { el -> excluded.contains(el.relativePath.pathString) }
+    ['java', 'resources'].each { kind ->
+        def overlay = new File(mcSrc, kind)
+        if (!overlay.exists()) return
+        def overridden = project.fileTree(overlay).files.collect { overlay.toPath().relativize(it.toPath()).toString().replace('\\', '/') } as Set
+        def shared = file("src/main/${kind}").toPath()
+        def set = kind == 'java' ? java : resources
+        set.srcDir(overlay)
+        set.exclude { el -> el.file.toPath().startsWith(shared) && overridden.contains(el.relativePath.pathString) }
+    }
 }
-java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
-tasks.withType(JavaCompile).configureEach { it.options.release = 25 }
+
+processResources {
+    def props = [version: project.version, minecraft: project.minecraft_version, java: project.java_version, mixinCompat: project.mixin_compat]
+    inputs.properties props
+    filesMatching(['fabric.mod.json', '*.mixins.json']) { expand props }
+}
+java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }  // compiles for older Java with --release
+tasks.withType(JavaCompile).configureEach { it.options.release = project.java_version as int }

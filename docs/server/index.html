@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Granite server jar | Granite Launcher</title>
-<meta name="description" content="Granite is one jar that replaces fabric-server-launch.jar: Fabric Loader, Granite's own fixes and six speed mods, for Minecraft 26.4 servers.">
+<meta name="description" content="Granite is one jar that replaces fabric-server-launch.jar: Fabric Loader, Granite's own fixes and six speed mods, for Minecraft 26.4 and 1.21.11 servers.">
 <meta name="granite-repo" content="Double0Derp/Granite">
 <link rel="canonical" href="https://granitelauncher.com/server/">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
@@ -30,23 +30,24 @@
 
 <main id="main" class="doc">
   <h1>The Granite server jar</h1>
-  <p class="lede-doc">One jar that replaces <code>fabric-server-launch.jar</code> on a Minecraft 26.4 server. It carries Fabric Loader, Granite's own fixes and six speed mods, and runs in a single process with nothing else to install. Granite Launcher uses the same jar when you host from it.</p>
-  <p><a class="btn" data-asset="server" href="https://github.com/Double0Derp/Granite/releases">Download the server jar</a> <span class="size" data-size="server"></span></p>
-  <p class="note">Needs Java 25. Runs your Fabric mods; it doesn't run Paper, Spigot or Bukkit plugins.</p>
+  <p class="lede-doc">One jar that replaces <code>fabric-server-launch.jar</code> on a Minecraft server. It carries Fabric Loader, Granite's own fixes and six speed mods, and runs in a single process with nothing else to install. There's one jar for each Minecraft version. Granite Launcher uses the 26.4 jar when you host from it.</p>
+  <p class="jars"><a class="btn" data-asset="server264" href="https://github.com/Double0Derp/Granite/releases">Server jar for 26.4</a> <span class="size" data-size="server264"></span> <a class="btn btn-quiet" data-asset="server12111" href="https://github.com/Double0Derp/Granite/releases">Server jar for 1.21.11</a> <span class="size" data-size="server12111"></span></p>
+  <p class="note">The 26.4 jar needs Java 25. The 1.21.11 jar needs Java 21 or newer and runs faster on Java 25, where C2ME's faster world-generation maths switches on. Granite runs your Fabric mods; it doesn't run Paper, Spigot or Bukkit plugins.</p>
 
   <h2>Switching an existing server</h2>
   <ol class="steps">
     <li>Back up your world. Granite is a beta.</li>
-    <li>Put the Granite jar in your server folder and remove <code>fabric-server-launch.jar</code>.</li>
+    <li>Put the Granite jar for your server's Minecraft version in your server folder and remove <code>fabric-server-launch.jar</code>.</li>
     <li>Start it with Java 25. The first time, it downloads Mojang's <code>server.jar</code> and checks it against Mojang's published hash.</li>
   </ol>
-  <pre><code id="server-cmd">java -Xms4G -Xmx4G -jar granite-26.4-0.4.0-beta.jar nogui</code></pre>
+  <pre><code id="server-cmd">java -Xms4G -Xmx4G -jar granite-26.4-0.4.2-beta.jar nogui</code></pre>
+  <pre><code id="server-cmd-11">java -Xms4G -Xmx4G -jar granite-1.21.11-0.4.2-beta.jar nogui</code></pre>
   <p>Your <code>mods/</code>, <code>world/</code> and <code>server.properties</code> stay as they are.</p>
 
   <h2>What's inside</h2>
   <dl class="inside">
-    <dt>Granite Core</dt><dd>Loads a <code>/forceload</code> area in parallel instead of one chunk at a time, builds a loaded villager's brain once instead of three times, remembers stronghold positions between starts, and skips rewriting chunks nobody changed. It also works as a normal Fabric mod: <a data-asset="core" href="https://github.com/Double0Derp/Granite/releases">download Granite Core</a>.</dd>
-    <dt>Lithium</dt><dd>Faster game logic. Most of Granite's tick-time lead comes from here.</dd>
+    <dt>Granite Core</dt><dd>Loads a <code>/forceload</code> area in parallel instead of one chunk at a time, sets up a loaded villager's AI once instead of three or four times (with exactly the result vanilla gets), remembers stronghold positions between starts, and skips rewriting chunks nobody changed. It also works as a normal Fabric mod: download Granite Core for <a data-asset="core264" href="https://github.com/Double0Derp/Granite/releases">26.4</a> or <a data-asset="core12111" href="https://github.com/Double0Derp/Granite/releases">1.21.11</a>.</dd>
+    <dt>Lithium</dt><dd>Faster game logic.</dd>
     <dt>C2ME</dt><dd>Loads and generates chunks on several threads. Alpha.</dd>
     <dt>ScalableLux</dt><dd>Lighting on several threads. Alpha.</dd>
     <dt>VMP</dt><dd>Handles many players more efficiently.</dd>
@@ -54,17 +55,17 @@
   </dl>
 
   <h2>Your own mods</h2>
-  <p>Fabric mods for 26.4 go in <code>mods/</code> as usual. If you already have one of the built-in mods there, your copy is used. If one of your mods conflicts with a built-in one, Moonrise for example, Granite leaves its own out and says so in the log. Any built-in mod can be switched off in <code>granite.properties</code>, which Granite writes on first start.</p>
+  <p>Fabric mods for your server's version go in <code>mods/</code> as usual. If you already have one of the built-in mods there, your copy is used. If one of your mods conflicts with a built-in one, Moonrise for example, Granite leaves its own out and says so in the log. Any built-in mod can be switched off in <code>granite.properties</code>, which Granite writes on first start.</p>
 
   <h2>Will it harm my world?</h2>
-  <p>In testing, blocks, chest contents, villagers and stronghold positions matched what vanilla saved, and the world saved correctly when the server was stopped. It's still a beta: keep backups, and report anything odd on <a href="https://github.com/Double0Derp/Granite/issues">GitHub</a>.</p>
+  <p>In testing, blocks, chest contents, villagers and stronghold positions matched what vanilla saved, and the world saved correctly when the server was stopped. Every loaded villager got the same AI as on plain Fabric, memory by memory and behaviour by behaviour, and a 1.21.10 world opened on 1.21.11 was rewritten in the new format in exactly the chunks plain Fabric rewrote. It's still a beta: keep backups, and report anything odd on <a href="https://github.com/Double0Derp/Granite/issues">GitHub</a>.</p>
 
   <h2 id="method">How we tested</h2>
-  <p>Every server got the same world and the same <code>server.properties</code>, and was driven only through console commands, on a machine with 2 CPU cores. Java servers ran with <code>-Xmx3G</code>. Each test ran three times, with the servers taking turns, so a slow moment on the machine doesn't land on one server only. Plain Fabric is Fabric Loader 0.20.1 with no mods.</p>
+  <p>Every server got the same world and the same <code>server.properties</code>, and was driven only through console commands, on a machine with 2 CPU cores. Java servers ran on Java 25 with <code>-Xmx3G</code>, for 1.21.11 too, which only needs Java 21. Empty servers normally pause after a minute; the test turns that off. Each test ran three times, with the servers taking turns, so a slow moment on the machine doesn't land on one server only. Plain Fabric is Fabric Loader 0.20.1 with no mods.</p>
   <ul>
     <li><strong>Load a saved world:</strong> from the <code>/forceload</code> command to the moment all 1,024 chunks reported loaded, in a world with 25,000 entities.</li>
     <li><strong>Generate new terrain:</strong> the same, for 1,024 chunks that didn't exist yet.</li>
-    <li><strong>Time per tick:</strong> the median from <code>/tick query</code> with everything loaded.</li>
+    <li><strong>Time per tick:</strong> the median from <code>/tick query</code>, 30 seconds after the last chunk loaded, so none of the 100 ticks it covers are from loading. Measured in both tests: with the 25,000 entities loaded, and after generating.</li>
     <li><strong>Startup:</strong> from starting the process to the server's “Done” line.</li>
     <li><strong>Peak memory:</strong> the most memory the process held at any point.</li>
   </ul>

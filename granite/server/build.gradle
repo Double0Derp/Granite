@@ -1,6 +1,7 @@
 plugins { id 'java' }
 version = project.mod_version
 java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
+def bundle = "bundle/mc${project.minecraft_version}"
 tasks.withType(JavaCompile).configureEach { it.options.release = 11 }
 
 evaluationDependsOn(':core')
@@ -13,11 +14,11 @@ def offByDefault = ['moonrise'] as Set
 tasks.register('modsIndex') {
     def out = layout.buildDirectory.file('generated/granite/mods.index')
     outputs.file(out)
-    inputs.dir('bundle/mods')
+    inputs.dir("${bundle}/mods")
     inputs.property('version', project.version)
     doLast {
         def lines = ["granite true granite/mods/granite-core-${project.version}.jar"]
-        fileTree('bundle/mods').files.sort { it.name }.each { f ->
+        fileTree("${bundle}/mods").files.sort { it.name }.each { f ->
             def json = new groovy.json.JsonSlurper().parseText(zipTree(f).matching { include 'fabric.mod.json' }.singleFile.text)
             lines << "${json.id} ${!offByDefault.contains(json.id)} granite/mods/${f.name}"
         }
@@ -26,17 +27,32 @@ tasks.register('modsIndex') {
     }
 }
 
+// granite/build.properties: which Minecraft and Java this jar is for, read by the launcher at start.
+tasks.register('buildInfo') {
+    def out = layout.buildDirectory.file('generated/granite/build.properties')
+    def props = [version: project.version, minecraft: project.minecraft_version, java: project.java_version]
+    inputs.properties props
+    outputs.file(out)
+    doLast {
+        out.get().asFile.parentFile.mkdirs()
+        out.get().asFile.text = props.collect { k, v -> "${k}=${v}" }.join('\n') + '\n'
+    }
+}
+
 tasks.named('jar', Jar) {
     archiveFileName = "granite-${project.minecraft_version}-${project.version}.jar"
-    dependsOn 'modsIndex'
+    dependsOn 'modsIndex', 'buildInfo'
     duplicatesStrategy = DuplicatesStrategy.INCLUDE
-    def coreJar = project(':core').tasks.named('jar').flatMap { it.archiveFile }
+    // Obfuscated versions ship the remapped (intermediary) core; unobfuscated ones the plain jar.
+    def coreTask = project(':core').tasks.findByName('remapJar') ? 'remapJar' : 'jar'
+    def coreJar = project(':core').tasks.named(coreTask).flatMap { it.archiveFile }
     from(coreJar) { into 'granite/mods'; rename { "granite-core-${project.version}.jar" } }
-    from('bundle/mods') { into 'granite/mods' }
+    from("${bundle}/mods") { into 'granite/mods' }
+    from(layout.buildDirectory.file('generated/granite/build.properties')) { into 'granite' }
     from(layout.buildDirectory.file('generated/granite/mods.index')) { into 'granite' }
-    from('bundle/THIRD-PARTY.md') { into 'META-INF' }
+    from("${bundle}/THIRD-PARTY.md") { into 'META-INF' }
     // Fabric Loader + libraries unpacked into the jar, without signatures or module descriptors.
-    from({ fileTree('bundle/libs').files.sort().collect { zipTree(it) } }) {
+    from({ fileTree("${bundle}/libs").files.sort().collect { zipTree(it) } }) {
         exclude 'META-INF/MANIFEST.MF', 'META-INF/*.SF', 'META-INF/*.RSA', 'META-INF/*.DSA', 'module-info.class',
                 'META-INF/services/**'
     }
@@ -44,7 +60,7 @@ tasks.named('jar', Jar) {
     def services = layout.buildDirectory.dir('generated/services')
     doFirst {
         def merged = [:].withDefault { new LinkedHashSet<String>() }
-        fileTree('bundle/libs').files.sort().each { jar ->
+        fileTree("${bundle}/libs").files.sort().each { jar ->
             zipTree(jar).matching { include 'META-INF/services/*' }.each { f ->
                 if (f.isFile()) f.readLines().findAll { it.trim() && !it.startsWith('#') }.each { merged[f.name] << it.trim() }
             }

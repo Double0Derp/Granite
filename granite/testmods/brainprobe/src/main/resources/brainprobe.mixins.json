@@ -1,0 +1,2 @@
+{ "required": true, "minVersion": "0.8", "package": "dev.granite.probe.mixin", "compatibilityLevel": "JAVA_21",
+  "mixins": ["BrainAccess", "EntityTypeProbe"], "injectors": { "defaultRequire": 1 } }

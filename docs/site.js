@@ -63,8 +63,8 @@
 (function race() {
   const N = 32, SPEED = 4;
   const runs = [
-    { canvas: document.getElementById('c-van'), out: document.getElementById('t-van'), seconds: 15.8 },
-    { canvas: document.getElementById('c-gra'), out: document.getElementById('t-gra'), seconds: 8.6 },
+    { canvas: document.getElementById('c-van'), out: document.getElementById('t-van'), seconds: 23.9 },
+    { canvas: document.getElementById('c-gra'), out: document.getElementById('t-gra'), seconds: 12.6 },
   ];
   if (!runs[0].canvas) return;
 
@@ -148,7 +148,11 @@
     appimage: /^Granite-Launcher-.+-linux-.+\.AppImage$/,
     targz: /^Granite-Launcher-.+-linux-x64\.tar\.gz$/,
     server: /^granite-\d[\w.+-]*\.jar$/,
+    server264: /^granite-26\.4-[\w.+-]*\.jar$/,
+    server12111: /^granite-1\.21\.11-[\w.+-]*\.jar$/,
     core: /^granite-core-.+\.jar$/,
+    core264: /^granite-core-(?:mc26\.4-)?\d.*\.jar$/,
+    core12111: /^granite-core-mc1\.21\.11-.+\.jar$/,
     sums: /^SHA256SUMS\.txt$/,
   };
 
@@ -197,8 +201,10 @@
   }
 
   function fillServerCommand(find) {
-    const jar = find('server');
-    if (jar && $('#server-cmd')) $('#server-cmd').textContent = `java -Xms4G -Xmx4G -jar ${jar.name} nogui`;
+    [['server264', '#server-cmd'], ['server12111', '#server-cmd-11']].forEach(([key, sel]) => {
+      const jar = find(key);
+      if (jar && $(sel)) $(sel).textContent = `java -Xms4G -Xmx4G -jar ${jar.name} nogui`;
+    });
   }
 
   const line = $('#release-line') || document.createElement('p');

@@ -1,0 +1,13 @@
+// Test-only mod, never shipped: writes a fingerprint of every villager brain loaded from disk to brainprobe.txt,
+// so Granite's villager loading can be compared with vanilla's. Written for 1.21.11 (obfuscated; EntityType.create
+// with EntitySpawnReason). Build: ./gradlew :testmods:brainprobe:build -Pmc=1.21.11 -Pprobe
+apply plugin: project.loom_plugin
+version = '1'
+base { archivesName = "brainprobe-mc${project.minecraft_version}" }
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+}
+java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
+tasks.withType(JavaCompile).configureEach { it.options.release = project.java_version as int }

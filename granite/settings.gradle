@@ -7,3 +7,5 @@ pluginManagement {
 }
 rootProject.name = 'granite'
 include 'core', 'server'
+// Test-only mods, built only on request (-Pprobe).
+if (providers.gradleProperty('probe').isPresent()) include 'testmods:brainprobe'
