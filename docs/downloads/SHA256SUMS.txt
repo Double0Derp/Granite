@@ -1,0 +1,10 @@
+e680890aa794fdc2de6be9e9dffacf7ba70648b8d2e56747d73730231bf456de  granite-1.21.11-0.4.2-beta.jar
+18d0ab29cc64813c4377fd694402fe2589ca357e5b564f064c059f4a50157329  granite-26.1-0.4.2-beta.jar
+d42a2e9b3d21074d1f769580cc312f3ab8fdc90d6a17adb231e03b99ee73eadd  granite-26.2-0.4.2-beta.jar
+6e0fd4629ad72261cb70b4e1892b2736ceb01b1cfb8f5765958125ab3ed79111  granite-26.3-0.4.2-beta.jar
+3c55411d035d524db4fdcadb7712b483aaf7f47e17a2ee5f36bea31ae3a406e2  granite-26.4-0.4.2-beta.jar
+73743a1d89bb402eafc3c113539b243abccd9a79ebdd0cfeb2ba314422f529b1  granite-core-mc1.21.11-0.4.2-beta.jar
+cd6922cca25fc24114b392dcbd27439d834ad73ed4a2bfc14451d634a45f8ca3  granite-core-mc26.1-0.4.2-beta.jar
+4b6d5eedb488bd4853ba45a0b8ea4666e87ff614f2f65abac7acfcc2a3c17040  granite-core-mc26.2-0.4.2-beta.jar
+c7ba66462ae247b680d816e0c8c310467dd4dd98cdc34d285a2bf63b0a686f90  granite-core-mc26.3-0.4.2-beta.jar
+2e596a6012c8fa4d7ed78ad7b30c4ae68254eb0d4ede5e74ecbefb1f9fc6da11  granite-core-mc26.4-0.4.2-beta.jar

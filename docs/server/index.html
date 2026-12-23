@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Granite server jar | Granite Launcher</title>
-<meta name="description" content="Granite is one jar that replaces fabric-server-launch.jar: Fabric Loader, Granite's own fixes and six speed mods, for Minecraft 26.4 and 1.21.11 servers.">
+<meta name="description" content="Granite is one jar that replaces fabric-server-launch.jar: Fabric Loader, Granite's own fixes and six speed mods, for Minecraft 26.1 to 26.4 and 1.21.11 servers.">
 <meta name="granite-repo" content="Double0Derp/Granite">
 <link rel="canonical" href="https://granitelauncher.com/server/">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
@@ -31,8 +31,8 @@
 <main id="main" class="doc">
   <h1>The Granite server jar</h1>
   <p class="lede-doc">One jar that replaces <code>fabric-server-launch.jar</code> on a Minecraft server. It carries Fabric Loader, Granite's own fixes and six speed mods, and runs in a single process with nothing else to install. There's one jar for each Minecraft version. Granite Launcher uses the 26.4 jar when you host from it.</p>
-  <p class="jars"><a class="btn" data-asset="server264" href="https://github.com/Double0Derp/Granite/releases">Server jar for 26.4</a> <span class="size" data-size="server264"></span> <a class="btn btn-quiet" data-asset="server12111" href="https://github.com/Double0Derp/Granite/releases">Server jar for 1.21.11</a> <span class="size" data-size="server12111"></span></p>
-  <p class="note">The 26.4 jar needs Java 25. The 1.21.11 jar needs Java 21 or newer and runs faster on Java 25, where C2ME's faster world-generation maths switches on. Granite runs your Fabric mods; it doesn't run Paper, Spigot or Bukkit plugins.</p>
+  <p class="jars"><a class="btn" href="/downloads/granite-26.4-0.4.2-beta.jar" download>Server jar for 26.4</a> <span class="size">9.7 MB</span> <a class="btn btn-quiet" href="/downloads/granite-26.3-0.4.2-beta.jar" download>Server jar for 26.3</a> <span class="size">9.7 MB</span> <a class="btn btn-quiet" href="/downloads/granite-26.2-0.4.2-beta.jar" download>Server jar for 26.2</a> <span class="size">9.1 MB</span> <a class="btn btn-quiet" href="/downloads/granite-26.1-0.4.2-beta.jar" download>Server jar for 26.1</a> <span class="size">9.7 MB</span> <a class="btn btn-quiet" href="/downloads/granite-1.21.11-0.4.2-beta.jar" download>Server jar for 1.21.11</a> <span class="size">9.6 MB</span></p>
+  <p class="note">The 26.1 to 26.4 jars need Java 25. The 1.21.11 jar needs Java 21 or newer and runs faster on Java 25, where C2ME's faster world-generation maths switches on. Speed has been measured on 26.4 and 1.21.11 only. Granite runs your Fabric mods; it doesn't run Paper, Spigot or Bukkit plugins. <a href="/downloads/SHA256SUMS.txt">Checksums</a></p>
 
   <h2>Switching an existing server</h2>
   <ol class="steps">
@@ -46,7 +46,7 @@
 
   <h2>What's inside</h2>
   <dl class="inside">
-    <dt>Granite Core</dt><dd>Loads a <code>/forceload</code> area in parallel instead of one chunk at a time, sets up a loaded villager's AI once instead of three or four times (with exactly the result vanilla gets), remembers stronghold positions between starts, and skips rewriting chunks nobody changed. It also works as a normal Fabric mod: download Granite Core for <a data-asset="core264" href="https://github.com/Double0Derp/Granite/releases">26.4</a> or <a data-asset="core12111" href="https://github.com/Double0Derp/Granite/releases">1.21.11</a>.</dd>
+    <dt>Granite Core</dt><dd>Loads a <code>/forceload</code> area in parallel instead of one chunk at a time, sets up a loaded villager's AI once instead of three or four times (with exactly the result vanilla gets), remembers stronghold positions between starts, and skips rewriting chunks nobody changed. It also works as a normal Fabric mod: download Granite Core for <a href="/downloads/granite-core-mc26.4-0.4.2-beta.jar" download>26.4</a>, <a href="/downloads/granite-core-mc26.3-0.4.2-beta.jar" download>26.3</a>, <a href="/downloads/granite-core-mc26.2-0.4.2-beta.jar" download>26.2</a>, <a href="/downloads/granite-core-mc26.1-0.4.2-beta.jar" download>26.1</a>, <a href="/downloads/granite-core-mc1.21.11-0.4.2-beta.jar" download>1.21.11</a>.</dd>
     <dt>Lithium</dt><dd>Faster game logic.</dd>
     <dt>C2ME</dt><dd>Loads and generates chunks on several threads. Alpha.</dd>
     <dt>ScalableLux</dt><dd>Lighting on several threads. Alpha.</dd>
