@@ -134,6 +134,7 @@
 // Links point at the newest release on GitHub. Without JavaScript, or if GitHub can't be reached,
 // every file link goes to the releases page instead.
 (function downloads() {
+  if (!document.querySelector('a[data-asset]')) return; // the jars are plain links; this is for release files
   const repo = document.querySelector('meta[name=granite-repo]').content.trim();
   const releases = `https://github.com/${repo}/releases`;
   const $ = (s) => document.querySelector(s);
