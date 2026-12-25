@@ -6,11 +6,12 @@ const $ = (s) => document.querySelector(s);
 (function picker() {
   const mc = $('#mc'), mem = $('#mem'), dl = $('#dl'), info = $('#dl-info'), cmd = $('#cmd'), copy = $('#copy');
   if (!mc) return;
+  const base = document.querySelector('meta[name="granite-release"]').content;
   const wanted = new URLSearchParams(location.search).get('v');
   if (wanted && [...mc.options].some((o) => o.value === wanted)) mc.value = wanted;
   function update() {
     const o = mc.selectedOptions[0];
-    dl.href = `/downloads/${o.dataset.jar}`;
+    dl.href = `${base}/${o.dataset.jar}`;
     dl.textContent = `Download for ${o.value}`;
     info.textContent = `${o.dataset.size}. Needs ${o.dataset.java}.`;
     cmd.textContent = `java -Xms${mem.value}G -Xmx${mem.value}G -jar ${o.dataset.jar} nogui`;

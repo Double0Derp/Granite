@@ -2,12 +2,12 @@
 
 https://granitelauncher.com
 
-A faster Minecraft server that still runs Fabric mods, for every Minecraft version from 1.20 to 26.4, and a launcher that plays with it and hosts a server for your friends.
+A faster Minecraft server that still runs Fabric mods, for every Minecraft version from 1.20 to 26.4. A launcher that plays with it is in `launcher/`, on hold for now.
 
 | Folder | What it is |
 |---|---|
 | `granite/` | The Granite server jar (replaces `fabric-server-launch.jar`) and Granite Core, the Fabric mod with Granite's own fixes. One jar per Minecraft version. Gradle, built with Java 25. |
-| `launcher/` | Granite Launcher for Windows, macOS and Linux. Electron. |
+| `launcher/` | Granite Launcher for Windows, macOS and Linux. Electron. On hold, and not offered on the website. |
 | `docs/` | The website at https://granitelauncher.com, served by GitHub Pages. |
 | `brand/` | The granite block logo: `block.py` draws `block.svg` (large sizes) and `block-small.svg` (16 to 32 px). |
 | `.github/workflows/release.yml` | Builds everything and publishes a release when you push a tag. |
@@ -15,8 +15,9 @@ A faster Minecraft server that still runs Fabric mods, for every Minecraft versi
 ## Publish
 
 1. Push this folder to a new GitHub repository.
-2. **Site:** in the repository's Settings, open Pages and choose "Deploy from a branch", branch `main`, folder `/docs`. The site is served at https://granitelauncher.com (set by `docs/CNAME`). Its download buttons read the newest release from GitHub's API, using the repository named in the `granite-repo` meta tag in `docs/index.html`, and pick the right file for the visitor's system.
-3. **Release:** on GitHub, open Actions, choose "Build and release", click "Run workflow" and enter the version tag, for example `v0.4.0`. Pushing that tag (`git tag v0.4.0 && git push origin v0.4.0`) does the same. The workflow builds the jars and the launcher for every system, including the Windows installer, and publishes them as a pre-release with `SHA256SUMS.txt`. The website's download buttons pick up the new files by themselves.
+2. **Site:** in the repository's Settings, open Pages and choose "Deploy from a branch", branch `main`, folder `/docs`. The site is served at https://granitelauncher.com (set by `docs/CNAME`). The jars are not kept in the repository: every download link on the site goes to a file on the GitHub release, and the checksum link to the release's `SHA256SUMS.txt`.
+3. **Release:** on GitHub, open Actions, choose "Build and release", click "Run workflow" and enter the version tag, for example `v0.4.0`. Pushing that tag (`git tag v0.4.0 && git push origin v0.4.0`) does the same. The workflow builds the jars and the launcher for every system, including the Windows installer, and publishes them as a pre-release with `SHA256SUMS.txt`. If the launcher fails to build, the jars are still released without it.
+4. **Point the site at the release:** once the release is published, run `python3 granite/scripts/build_site.py` and commit `docs/index.html`. It reads the release's files and their sizes from GitHub, stops if a jar is missing, and fills in the version picker, the download table, the checksum link and the speed tables (from `granite/bench/published.json`). Don't merge a site change that links to a release before that release is published, or the download buttons will lead nowhere.
 
 ## Build locally
 
@@ -39,7 +40,7 @@ cd launcher && npm ci && npm test && npm start
 
 ### Adding a Minecraft version
 
-`granite/versions/<version>.properties` says what differs between versions: the Java release, the bundled mods, and whether the game is obfuscated (then Granite Core is built against Mojang's official names and remapped). Folders in `granite/core/src/` are named after the versions they serve, such as `1.20-1.21.5`; each version compiles every folder it falls in, and the narrower one wins. `scripts/pin_bundle.py` pins the mods, and `scripts/build_site.py` puts the built jars on the website.
+`granite/versions/<version>.properties` says what differs between versions: the Java release, the bundled mods, and whether the game is obfuscated (then Granite Core is built against Mojang's official names and remapped). Folders in `granite/core/src/` are named after the versions they serve, such as `1.20-1.21.5`; each version compiles every folder it falls in, and the narrower one wins. `scripts/pin_bundle.py` pins the mods, and `scripts/build_site.py` points the website at a published release.
 
 ## Microsoft sign-in in the launcher
 

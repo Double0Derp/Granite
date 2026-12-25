@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
-"""Puts the built jars and measured numbers on the site.
+"""Points the site's downloads at a GitHub release and fills in the measured numbers.
 
-  python3 scripts/build_site.py     run from granite/ after building every version in versions/
+  python3 scripts/build_site.py                      run from granite/ once the release for this version is published
+  python3 scripts/build_site.py --tag v0.4.3-beta    a release other than v<mod_version>
+  python3 scripts/build_site.py --sizes-from DIR     read file sizes from a folder of jars instead of the release,
+                                                     to prepare the site before the release is published
 
-Copies the server and core jars to docs/downloads (with checksums) and rewrites the parts of docs/index.html and
-docs/server/index.html between <!--x--> and <!--/x--> markers.
+The jars themselves are never copied into the site: every download link goes to the release's own file, and the
+checksum link to the release's SHA256SUMS.txt. Rewrites the parts of docs/index.html between <!--x--> and <!--/x-->
+markers.
 """
-import glob, hashlib, html, json, os, re, shutil, sys
+import argparse, glob, html, json, os, re, sys, urllib.error, urllib.request
 
+REPO = 'Double0Derp/Granite'
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 DOCS = os.path.join(ROOT, '..', 'docs')
-OUT = os.path.join(DOCS, 'downloads')
 
 
 def props(path):
@@ -25,20 +29,40 @@ def fill(path, parts):
     open(path, 'w', encoding='utf-8').write(s)
 
 
+def release_sizes(tag):
+    req = urllib.request.Request(f'https://api.github.com/repos/{REPO}/releases/tags/{tag}',
+                                 headers={'Accept': 'application/vnd.github+json', 'User-Agent': 'granite-build-site'})
+    try:
+        rel = json.load(urllib.request.urlopen(req, timeout=30))
+    except urllib.error.HTTPError as e:
+        sys.exit(f'No published release {tag} on {REPO} (HTTP {e.code}). Publish it first, or use --sizes-from.')
+    return {a['name']: a['size'] for a in rel['assets']}
+
+
 version = props(os.path.join(ROOT, 'gradle.properties'))['mod_version']
+ap = argparse.ArgumentParser()
+ap.add_argument('--tag', default=f'v{version}')
+ap.add_argument('--sizes-from', metavar='DIR')
+args = ap.parse_args()
+base = f'https://github.com/{REPO}/releases/download/{args.tag}'
+
+if args.sizes_from:
+    sizes = {n: os.path.getsize(os.path.join(args.sizes_from, n)) for n in os.listdir(args.sizes_from)}
+else:
+    sizes = release_sizes(args.tag)
+
 vs = [props(f) for f in glob.glob(os.path.join(ROOT, 'versions', '*.properties'))]
 vs.sort(key=lambda p: [int(x) for x in p['minecraft_version'].split('.')], reverse=True)
-shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
+missing = []
 for p in vs:
     mc = p['minecraft_version']
     p['jar'], p['core'] = f'granite-{mc}-{version}.jar', f'granite-core-mc{mc}-{version}.jar'
-    shutil.copy(os.path.join(ROOT, 'server', 'build', f'mc{mc}', 'libs', p['jar']), OUT)
-    shutil.copy(os.path.join(ROOT, 'core', 'build', f'mc{mc}', 'libs', p['core']), OUT)
-    p['size'] = f"{os.path.getsize(os.path.join(OUT, p['jar'])) / 1048576:.1f} MB"
-with open(os.path.join(OUT, 'SHA256SUMS.txt'), 'w') as f:
-    for n in sorted(os.listdir(OUT)):
-        if n.endswith('.jar'):
-            f.write(hashlib.sha256(open(os.path.join(OUT, n), 'rb').read()).hexdigest() + '  ' + n + '\n')
+    missing += [n for n in (p['jar'], p['core']) if n not in sizes]
+    p['size'] = f"{sizes.get(p['jar'], 0) / 1048576:.1f} MB"
+if 'SHA256SUMS.txt' not in sizes:
+    missing.append('SHA256SUMS.txt')
+if missing:
+    sys.exit(f'{args.tag} is missing: ' + ', '.join(missing))
 
 groups = {}
 for p in vs:
@@ -49,8 +73,8 @@ options = ''.join(f'<optgroup label="Minecraft {g}">' + ''.join(
     f'<option value="{p["minecraft_version"]}" data-jar="{p["jar"]}" data-size="{p["size"]}" data-java="{java(p)}">{p["minecraft_version"]}</option>' for p in ps)
     + '</optgroup>' for g, ps in groups.items())
 rows = ''.join(f'\n      <tr><th scope="row">{p["minecraft_version"]}</th><td>{java(p).replace(" or newer", "+")}</td>'
-               f'<td><a href="/downloads/{p["jar"]}" download>Server jar</a> <span class="size">{p["size"]}</span></td>'
-               f'<td><a href="/downloads/{p["core"]}" download>Core mod</a></td></tr>' for p in vs) + '\n    '
+               f'<td><a href="{base}/{p["jar"]}">Server jar</a> <span class="size">{p["size"]}</span></td>'
+               f'<td><a href="{base}/{p["core"]}">Core mod</a></td></tr>' for p in vs) + '\n    '
 pub = json.load(open(os.path.join(ROOT, 'bench', 'published.json'), encoding='utf-8'))
 panels = ''
 for i, (mc, b) in enumerate(pub.items()):
@@ -64,7 +88,9 @@ for i, (mc, b) in enumerate(pub.items()):
     panels += '\n    </tbody></table>\n' + (f'    <p class="note">{esc(b["note"])}</p>\n' if b['note'] else '') + '  </section>'
 first = vs[0]
 fill(os.path.join(DOCS, 'index.html'), {
+    'release': f'<meta name="granite-release" content="{base}">',
     'options': options, 'rows': rows, 'panels': panels + '\n  ',
-    'first': f'<a class="btn" id="dl" href="/downloads/{first["jar"]}" download>Download for {first["minecraft_version"]}</a>\n        <p class="fine" id="dl-info">{first["size"]}. Needs {java(first)}.</p>',
-    'cmd': f'<code id="cmd">java -Xms4G -Xmx4G -jar {first["jar"]} nogui</code>'})
-print(len(vs), 'versions,', round(sum(os.path.getsize(os.path.join(OUT, f)) for f in os.listdir(OUT)) / 1e6), 'MB')
+    'first': f'<a class="btn" id="dl" href="{base}/{first["jar"]}">Download for {first["minecraft_version"]}</a>\n        <p class="fine" id="dl-info">{first["size"]}. Needs {java(first)}.</p>',
+    'cmd': f'<code id="cmd">java -Xms4G -Xmx4G -jar {first["jar"]} nogui</code>',
+    'sums': f'<a href="{base}/SHA256SUMS.txt">Checksums</a>'})
+print(len(vs), 'versions, linked to', base)
