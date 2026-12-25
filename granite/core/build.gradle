@@ -4,7 +4,7 @@ group = 'dev.granite'
 base { archivesName = "granite-core-mc${project.minecraft_version}" }
 repositories { mavenCentral() }
 
-def mcSrc = file("src/mc${project.minecraft_version}")
+if (project.loom_plugin.endsWith('-remap')) loom { serverOnlyMinecraftJar() }  // the core touches no client classes here
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
@@ -19,26 +19,48 @@ dependencies {
     compileOnly "io.github.llamalad7:mixinextras-fabric:0.5.5"
 }
 
-// Version-specific files in src/mc<version>/ replace the shared file with the same path;
-// src/mc<version>/exclude.txt lists shared files that version doesn't use.
-def excluded = new File(mcSrc, 'exclude.txt').with { it.exists() ? it.readLines()*.trim().findAll { it && !it.startsWith('#') } as Set : [] as Set }
+// ---- Source layers. Folders in src/ are named after the Minecraft versions they serve: "1.21.11", "1.20-1.21.5",
+// "1.20-26.x", or "common" for all. A version compiles every folder it falls in. When two folders hold the same
+// file, the one serving fewer versions wins, and a folder's exclude.txt drops files of the wider ones.
+def num = { String v -> v.tokenize('.').collect { it == 'x' ? 999 : it as int }.with { it + [0] * (3 - it.size()) } }
+def cmp = { List a, List b -> (0..2).findResult { a[it] <=> b[it] ?: null } ?: 0 }
+def known = file('../versions').list().findAll { it.endsWith('.properties') }.collect { num(it - '.properties') }
+def rangeOf = { String name ->
+    if (name == 'common') return [[0, 0, 0], [999, 999, 999]]
+    def ends = name.tokenize('-')
+    [num(ends[0]), num(ends[-1])]
+}
+def covers = { List r, List v -> cmp(r[0], v) <= 0 && cmp(v, r[1]) <= 0 }
+def me = num(project.minecraft_version)
+def layers = file('src').listFiles().findAll { it.directory && covers(rangeOf(it.name), me) }
+    .sort { d -> -known.count { covers(rangeOf(d.name), it) } }
+
+def pick = { String kind ->
+    def chosen = new TreeMap<String, File>()
+    layers.each { layer ->
+        def ex = new File(layer, 'exclude.txt')
+        if (ex.exists()) ex.readLines()*.trim().findAll { it && !it.startsWith('#') }.each { chosen.remove(it) }
+        def root = new File(layer, kind)
+        if (root.exists()) fileTree(root).visit { if (!it.directory) chosen[it.path] = it.file }
+    }
+    chosen
+}
+def layered = [java: pick('java'), resources: pick('resources')]
 sourceSets.main {
-    java.exclude { el -> excluded.contains(el.relativePath.pathString) }
-    ['java', 'resources'].each { kind ->
-        def overlay = new File(mcSrc, kind)
-        if (!overlay.exists()) return
-        def overridden = project.fileTree(overlay).files.collect { overlay.toPath().relativize(it.toPath()).toString().replace('\\', '/') } as Set
-        def shared = file("src/main/${kind}").toPath()
-        def set = kind == 'java' ? java : resources
-        set.srcDir(overlay)
-        set.exclude { el -> el.file.toPath().startsWith(shared) && overridden.contains(el.relativePath.pathString) }
+    [java: java, resources: resources].each { kind, set ->
+        def keep = layered[kind].values()*.toPath() as Set
+        set.srcDirs = layers.collect { new File(it, kind) }.findAll { it.exists() }
+        set.include { el -> el.directory || keep.contains(el.file.toPath()) }
     }
 }
+def mixinNames = layered.java.keySet().findAll { it.startsWith('dev/granite/core/mixin/') }.collect { it.tokenize('/')[-1] - '.java' }
 
 processResources {
-    def props = [version: project.version, minecraft: project.minecraft_version, java: project.java_version, mixinCompat: project.mixin_compat]
+    def props = [version: project.version, minecraft: project.minecraft_version, java: project.java_version, mixinCompat: project.mixin_compat,
+                 mixins: mixinNames.collect { "\"${it}\"" }.join(', ')]
     inputs.properties props
     filesMatching(['fabric.mod.json', '*.mixins.json']) { expand props }
 }
 java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }  // compiles for older Java with --release
 tasks.withType(JavaCompile).configureEach { it.options.release = project.java_version as int }
+tasks.register('layers') { doLast { println "${project.minecraft_version}: ${layers*.name.join(' < ')}"; println mixinNames.join(' ') } }

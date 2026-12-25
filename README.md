@@ -2,7 +2,7 @@
 
 https://granitelauncher.com
 
-A faster Minecraft server that still runs Fabric mods, for Minecraft 26.4 and 1.21.11, and a launcher that plays with it and hosts a server for your friends.
+A faster Minecraft server that still runs Fabric mods, for every Minecraft version from 1.20 to 26.4, and a launcher that plays with it and hosts a server for your friends.
 
 | Folder | What it is |
 |---|---|
@@ -39,7 +39,7 @@ cd launcher && npm ci && npm test && npm start
 
 ### Adding a Minecraft version
 
-`granite/versions/<version>.properties` says what differs between versions: the Java release, and whether the game is obfuscated (then Granite Core is built against Mojang's official names and remapped). Source files that must differ go in `granite/core/src/mc<version>/java/`, at the same path as the shared file they replace; `granite/core/src/mc<version>/exclude.txt` lists shared files that version doesn't use. `granite/server/bundle/mc<version>/` pins that version's mods. `granite/testmods/brainprobe` (built with `-Pprobe`) is a test-only mod that records every loaded villager's brain, for checking Granite against vanilla.
+`granite/versions/<version>.properties` says what differs between versions: the Java release, the bundled mods, and whether the game is obfuscated (then Granite Core is built against Mojang's official names and remapped). Folders in `granite/core/src/` are named after the versions they serve, such as `1.20-1.21.5`; each version compiles every folder it falls in, and the narrower one wins. `scripts/pin_bundle.py` pins the mods, and `scripts/build_site.py` puts the built jars on the website.
 
 ## Microsoft sign-in in the launcher
 

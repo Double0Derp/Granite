@@ -2,7 +2,7 @@ plugins { id 'java' }
 version = project.mod_version
 java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
 def bundle = "bundle/mc${project.minecraft_version}"
-tasks.withType(JavaCompile).configureEach { it.options.release = 11 }
+tasks.withType(JavaCompile).configureEach { it.options.release = 8; it.options.compilerArgs << "-Xlint:-options" }  // see Main: any Java can start it
 
 evaluationDependsOn(':core')
 
@@ -31,7 +31,8 @@ tasks.register('modsIndex') {
 tasks.register('buildInfo') {
     def out = layout.buildDirectory.file('generated/granite/build.properties')
     def props = [version: project.version, minecraft: project.minecraft_version, java: project.java_version,
-                 c2meThreads: project.findProperty('c2me_threads') ?: 'current']
+                 c2meThreads: project.findProperty('c2me_threads') ?: 'current',
+                 c2meWorldgen: project.findProperty('c2me_worldgen') ?: 'default']
     inputs.properties props
     outputs.file(out)
     doLast {

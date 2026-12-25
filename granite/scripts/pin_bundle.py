@@ -1,65 +1,105 @@
 #!/usr/bin/env python3
-"""Pins the bundled mods for a Minecraft version from Modrinth: writes server/bundle/mc<version>/bundle.json
-(newest Fabric build of each mod for that version, with its SHA-512) and THIRD-PARTY.md.
+"""Pins what Granite bundles for a Minecraft version: writes server/bundle/mc<version>/bundle.json (each file's
+address and hash) and THIRD-PARTY.md.
 
-  python3 scripts/pin_bundle.py --mc 26.3 [--intermediary]
+  python3 scripts/pin_bundle.py 1.20.1 [1.21.4 ...]
 
---intermediary adds Fabric's intermediary mappings, which obfuscated versions (1.21.x) need at runtime.
+Read from versions/<version>.properties:
+  mods          Modrinth slugs, comma separated. The newest build for that Minecraft version is pinned; add
+                @<version number> to choose one yourself (also needed when a mod doesn't list the version).
+  intermediary  fabric, legacyfabric or ornithe: whose runtime names this version uses. Empty for 26.1 and
+                newer, which aren't obfuscated.
 """
-import argparse, hashlib, json, os, urllib.parse, urllib.request
+import hashlib, json, os, sys, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BUNDLE = os.path.join(HERE, '..', 'server', 'bundle')
+ROOT = os.path.join(HERE, '..')
+BUNDLE = os.path.join(ROOT, 'server', 'bundle')
 UA = {'User-Agent': 'Double0Derp/Granite (granitelauncher.com)'}
-MODS = [  # Modrinth slug, name, source
-    ('lithium', 'Lithium', 'https://github.com/CaffeineMC/lithium'),
-    ('c2me-fabric', 'C2ME', 'https://github.com/RelativityMC/C2ME-fabric'),
-    ('scalablelux', 'ScalableLux', 'https://github.com/RelativityMC/ScalableLux'),
-    ('vmp-fabric', 'VMP', 'https://github.com/RelativityMC/VMP-fabric'),
-    ('ferrite-core', 'FerriteCore', 'https://github.com/malte0811/FerriteCore'),
-    ('krypton', 'Krypton', 'https://github.com/astei/krypton'),
-]
+FABRIC = 'https://maven.fabricmc.net/'
+LOADER, MIXIN, ASM = '0.20.1', '0.17.5+mixin.0.8.7', '9.10.1'
+INTERMEDIARY = {
+    'fabric': ('https://maven.fabricmc.net/net/fabricmc/intermediary/{v}/intermediary-{v}.jar',
+               'Fabric intermediary names', 'CC0-1.0', 'https://github.com/FabricMC/intermediary'),
+    'legacyfabric': ('https://maven.legacyfabric.net/net/legacyfabric/intermediary/{v}/intermediary-{v}.jar',
+                     'Legacy Fabric intermediary names', 'CC0-1.0', 'https://github.com/Legacy-Fabric/Legacy-Intermediaries'),
+    'ornithe': ('https://maven.ornithemc.net/releases/net/ornithemc/calamus-intermediary/{v}/calamus-intermediary-{v}.jar',
+                'Calamus intermediary names', 'CC0-1.0', 'https://github.com/OrnitheMC/calamus'),
+}
+NAMES = {'c2me-fabric': 'C2ME', 'vmp-fabric': 'VMP', 'ferrite-core': 'FerriteCore', 'scalablelux': 'ScalableLux',
+         'lazydfu': 'LazyDFU', 'phosphor-legacy': 'Phosphor Legacy', 'alternate-current': 'Alternate Current'}
 
 
-def get(url):
-    return json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA)))
+def fetch(url):
+    for attempt in range(4):
+        try:
+            return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60).read()
+        except OSError as e:
+            err = e
+    raise SystemExit(f'{url}: {err}')
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--mc', required=True)
-    ap.add_argument('--intermediary', action='store_true')
-    a = ap.parse_args()
-    q = urllib.parse.quote
-    base = json.load(open(os.path.join(BUNDLE, 'mc26.4', 'bundle.json')))
-    libs = [l for l in base['libs'] if not l['file'].startswith('intermediary-')]
-    if a.intermediary:
-        url = f'https://maven.fabricmc.net/net/fabricmc/intermediary/{a.mc}/intermediary-{a.mc}.jar'
-        data = urllib.request.urlopen(urllib.request.Request(url, headers=UA)).read()
-        sha1 = urllib.request.urlopen(url + '.sha1').read().decode().split()[0]
-        assert hashlib.sha1(data).hexdigest() == sha1, 'intermediary hash mismatch'
-        libs.append({'file': f'intermediary-{a.mc}.jar', 'url': url, 'sha256': hashlib.sha256(data).hexdigest()})
-    mods, rows = [], []
-    for slug, name, src in MODS:
-        p = get(f'https://api.modrinth.com/v2/project/{slug}')
-        vs = get(f'https://api.modrinth.com/v2/project/{slug}/version?loaders={q(json.dumps(["fabric"]))}'
-                 f'&game_versions={q(json.dumps([a.mc]))}')
-        if not vs:
-            raise SystemExit(f'{slug} has no Fabric build for {a.mc}')
-        v = vs[0]
-        f = next(x for x in v['files'] if x['primary'])
+def props(path):
+    out = {}
+    for line in open(path, encoding='utf-8'):
+        if '=' in line and not line.lstrip().startswith('#'):
+            k, v = line.split('=', 1)
+            out[k.strip()] = v.strip()
+    return out
+
+
+def lib(url):
+    data = fetch(url)
+    sha1 = fetch(url + '.sha1').decode().split()[0]
+    if hashlib.sha1(data).hexdigest() != sha1:
+        raise SystemExit(f'{url}: checksum mismatch')
+    return {'file': urllib.parse.unquote(url.rsplit('/', 1)[1]), 'url': url, 'sha256': hashlib.sha256(data).hexdigest()}
+
+
+def pin(mc):
+    p = props(os.path.join(ROOT, 'versions', f'{mc}.properties'))
+    libs = [lib(f'{FABRIC}org/ow2/asm/{a}/{ASM}/{a}-{ASM}.jar') for a in ('asm', 'asm-analysis', 'asm-commons', 'asm-tree', 'asm-util')]
+    libs.append(lib(f'{FABRIC}net/fabricmc/fabric-loader/{LOADER}/fabric-loader-{LOADER}.jar'))
+    m = urllib.parse.quote(MIXIN)
+    libs.append(lib(f'{FABRIC}net/fabricmc/sponge-mixin/{m}/sponge-mixin-{m}.jar'))
+    rows = [('Fabric Loader', LOADER, 'Apache-2.0', 'https://github.com/FabricMC/fabric-loader'),
+            ('Sponge Mixin (Fabric fork)', MIXIN.split('+')[0], 'MIT', 'https://github.com/FabricMC/Mixin'),
+            ('ASM', ASM, 'BSD-3-Clause', 'https://asm.ow2.io')]
+    if p.get('intermediary'):
+        url, name, licence, src = INTERMEDIARY[p['intermediary']]
+        libs.append(lib(url.format(v=mc)))
+        rows.append((name, mc, licence, src))
+    mods = []
+    for spec in filter(None, p.get('mods', '').split(',')):
+        slug, _, want = spec.strip().partition('@')
+        project = json.loads(fetch(f'https://api.modrinth.com/v2/project/{slug}'))
+        versions = json.loads(fetch(f'https://api.modrinth.com/v2/project/{slug}/version'))
+        loaders = {'fabric', 'legacy-fabric'} if p.get('intermediary') != 'ornithe' else {'ornithe'}
+        versions = [v for v in versions if loaders & set(v['loaders'])]
+        if want:
+            found = [v for v in versions if v['version_number'] == want]
+        else:
+            found = [v for v in versions if mc in v['game_versions']]
+            found.sort(key=lambda v: v['date_published'], reverse=True)
+        if not found:
+            raise SystemExit(f'{slug}: no build for {mc}')
+        v = found[0]
+        f = next((x for x in v['files'] if x['primary']), v['files'][0])
         mods.append({'file': f['filename'], 'url': f['url'], 'sha512': f['hashes']['sha512']})
-        rows.append((name, v['version_number'], p['license']['id'], src))
-        print(f'{slug:12} {v["version_number"]:32} {f["filename"]}')
-    out = os.path.join(BUNDLE, f'mc{a.mc}')
+        rows.append((NAMES.get(slug, project['title'].split(' (')[0]), v['version_number'], project['license']['id'], project['source_url']))
+        print(f'{mc:8} {slug:18} {v["version_number"]:34} {f["filename"]}')
+    out = os.path.join(BUNDLE, f'mc{mc}')
     os.makedirs(out, exist_ok=True)
     json.dump({'libs': libs, 'mods': mods}, open(os.path.join(out, 'bundle.json'), 'w'), indent=1)
-    t = open(os.path.join(BUNDLE, 'mc26.4', 'THIRD-PARTY.md')).read()
-    head, tail = t[:t.index('| Lithium')], t[t.index('\nThe mods are shipped'):]
-    body = ''.join(f'| {n} | {ver} | {lic} | {s} |\n' for n, ver, lic, s in rows)
-    if a.intermediary:
-        head = head.replace('| ASM |', '| Intermediary mappings | ' + a.mc + ' | CC0-1.0 | https://github.com/FabricMC/intermediary |\n| ASM |', 1)
-    open(os.path.join(out, 'THIRD-PARTY.md'), 'w').write(head + body + tail)
+    with open(os.path.join(out, 'THIRD-PARTY.md'), 'w') as t:
+        t.write('# Third-party software inside the Granite server jar\n\n'
+                'Unmodified copies of the following are bundled. Each keeps its own licence.\n\n'
+                '| Component | Version | Licence | Source |\n|---|---|---|---|\n'
+                + ''.join(f'| {n} | {ver} | {lic} | {s} |\n' for n, ver, lic, s in rows)
+                + '\nThe mods are shipped as separate, unmodified jars and are extracted to `.granite/mods`. To use your '
+                  'own version of any of them, put it in `mods/`; Granite then skips its built-in copy.\n')
 
 
-main()
+if __name__ == '__main__':
+    for mc in sys.argv[1:]:
+        pin(mc)

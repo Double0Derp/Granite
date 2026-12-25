@@ -1,0 +1,2 @@
+# replaced by ChunkSerializerMixin
+dev/granite/core/mixin/SerializableChunkDataMixin.java

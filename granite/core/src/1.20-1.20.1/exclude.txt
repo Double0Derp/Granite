@@ -1,0 +1,2 @@
+# These versions send chunks to players directly, without a rate
+dev/granite/core/mixin/PlayerChunkSenderMixin.java

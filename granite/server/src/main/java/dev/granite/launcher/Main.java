@@ -1,28 +1,31 @@
 package dev.granite.launcher;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Reader;
 import java.io.UncheckedIOException;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
-import java.time.Duration;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -30,6 +33,8 @@ import java.util.zip.ZipFile;
  * Granite server jar. One jar, one JVM: Fabric Loader, the Granite Core mod and the performance mods are all
  * inside it, and Fabric's KnotServer is started in this same process, exactly like fabric-server-launch.jar.
  * The only thing fetched from the network is Mojang's own server.jar (it cannot be redistributed).
+ *
+ * Compiled for Java 8, so every Granite jar can at least start and say which Java it needs.
  */
 @SuppressWarnings("unchecked")
 public final class Main {
@@ -38,30 +43,38 @@ public final class Main {
     static final String VERSION = BUILD.getProperty("version");
     static final String MC = BUILD.getProperty("minecraft");
     static final int JAVA = Integer.parseInt(BUILD.getProperty("java"));
-    static final Path HOME = Path.of(".granite");
+    static final int RUNNING_JAVA = runningJava();
+    static final Path HOME = Paths.get(".granite");
 
     /** Built-in mod id | user mod id pairs that crash together without declaring it. */
-    static final Set<String> KNOWN_CLASHES = Set.of("vmp|moonrise", "c2me|moonrise", "scalablelux|moonrise", "scalablelux|starlight");
+    static final Set<String> KNOWN_CLASHES = new HashSet<>(Arrays.asList(
+        "vmp|moonrise", "c2me|moonrise", "scalablelux|moonrise", "scalablelux|starlight", "starlight|phosphor", "phosphor|starlight"));
 
     public static void main(String[] args) throws Exception {
-        if (Runtime.version().feature() < JAVA) {
-            System.err.println("[Granite] Minecraft " + MC + " needs Java " + JAVA + " or newer. You are running Java " + Runtime.version() + ".");
+        if (RUNNING_JAVA < JAVA) {
+            System.err.println("[Granite] Minecraft " + MC + " needs Java " + JAVA + " or newer. You are running Java " + RUNNING_JAVA + ".");
             System.exit(1);
         }
         List<String[]> index = readIndex();
         Properties cfg = loadConfig(index);
 
-        Path serverJar = Path.of(fabricLauncherProps().getProperty("serverJar", "server.jar"));
+        Path serverJar = Paths.get(fabricLauncherProps().getProperty("serverJar", "server.jar"));
         ensureVanillaServer(serverJar);
 
-        Set<String> userModIds = scanModIds(Path.of("mods"));
-        Set<String> userBreaks = scanRelations(Path.of("mods"));
+        Set<String> userModIds = scanModIds(Paths.get("mods"));
+        Set<String> userBreaks = scanRelations(Paths.get("mods"));
         List<Path> addMods = new ArrayList<>();
+        List<String> tooOldFor = new ArrayList<>();
         for (String[] mod : index) {
             String key = mod[0], entry = mod[2];
             String name = entry.substring(entry.lastIndexOf('/') + 1);
             if (!bool(cfg, "mod." + key, Boolean.parseBoolean(mod[1]))) continue;
             Path out = extract(entry, HOME.resolve("mods").resolve(name));
+            int needs = neededJava(out);
+            if (RUNNING_JAVA < needs) {
+                tooOldFor.add(key + " (Java " + needs + ")");
+                continue;
+            }
             Set<String> ids = scanModIds(out);
             Set<String> same = new HashSet<>(ids);
             same.retainAll(userModIds);
@@ -78,6 +91,9 @@ public final class Main {
             addMods.add(out);
         }
         pruneStale(HOME.resolve("mods"), addMods);
+        if (!tooOldFor.isEmpty()) {
+            log("Running on Java " + RUNNING_JAVA + " without these built-in mods, which need a newer Java: " + String.join(", ", tooOldFor) + ".");
+        }
 
         writeC2meDefaults(addMods);
         System.setProperty("fabric.gameJarPath", serverJar.toAbsolutePath().toString());
@@ -107,7 +123,7 @@ public final class Main {
     // ---------------------------------------------------------------- config
 
     private static Properties loadConfig(List<String[]> index) throws IOException {
-        Path file = Path.of("granite.properties");
+        Path file = Paths.get("granite.properties");
         Properties p = new Properties();
         if (Files.exists(file)) {
             try (Reader r = Files.newBufferedReader(file)) { p.load(r); }
@@ -120,7 +136,7 @@ public final class Main {
         if (add.length() > 0) {
             String head = Files.exists(file) ? "" : "# Granite settings.\n"
                 + "# Built-in mods: set one to false to leave it out. A mod with the same id in mods/ always replaces the built-in copy.\n";
-            Files.writeString(file, (Files.exists(file) ? Files.readString(file) : "") + head + add);
+            writeString(file, (Files.exists(file) ? readString(file) : "") + head + add);
             try (Reader r = Files.newBufferedReader(file)) { p = new Properties(); p.load(r); }
         }
         return p;
@@ -128,7 +144,7 @@ public final class Main {
 
     private static Properties fabricLauncherProps() {
         Properties p = new Properties();
-        Path f = Path.of("fabric-server-launcher.properties");
+        Path f = Paths.get("fabric-server-launcher.properties");
         if (Files.exists(f)) {
             try (Reader r = Files.newBufferedReader(f)) { p.load(r); } catch (IOException ignored) { }
         }
@@ -149,12 +165,12 @@ public final class Main {
         // Fast path: server.jar already matches the hash saved from Mojang's version info, no network needed.
         if (Files.exists(cache) && Files.exists(jar)) {
             try {
-                Map<String, Object> saved = Json.obj(Json.parse(Files.readString(cache)));
+                Map<String, Object> saved = Json.obj(Json.parse(readString(cache)));
                 String sha = (String) Json.obj(Json.obj(saved.get("downloads")).get("server")).get("sha1");
                 Path stamp = HOME.resolve("server-jar.ok");
                 String key = sha + " " + Files.size(jar) + " " + Files.getLastModifiedTime(jar).toMillis();
-                if (Files.exists(stamp) && Files.readString(stamp).equals(key)) return;
-                if (sha.equalsIgnoreCase(hash(jar, "SHA-1"))) { Files.writeString(stamp, key); return; }
+                if (Files.exists(stamp) && readString(stamp).equals(key)) return;
+                if (sha.equalsIgnoreCase(hash(jar, "SHA-1"))) { writeString(stamp, key); return; }
             } catch (Exception ignored) { }
         }
         try {
@@ -166,7 +182,7 @@ public final class Main {
             }
             if (url == null) throw new IllegalStateException("Minecraft version " + MC + " does not exist");
             String text = getString(url);
-            Files.writeString(cache, text);
+            writeString(cache, text);
             version = Json.obj(Json.parse(text));
         } catch (IOException e) {
             if (!Files.exists(cache) && Files.exists(jar)) {
@@ -175,7 +191,7 @@ public final class Main {
             }
             if (!Files.exists(cache)) throw new IOException("Can't reach Mojang to download the server jar and none is saved yet", e);
             log("Offline, checking " + jar + " against saved version info.");
-            version = Json.obj(Json.parse(Files.readString(cache)));
+            version = Json.obj(Json.parse(readString(cache)));
         }
         Map<String, Object> server = Json.obj(Json.obj(version.get("downloads")).get("server"));
         String sha1 = (String) server.get("sha1");
@@ -191,8 +207,8 @@ public final class Main {
         try (InputStream in = Main.class.getResourceAsStream("/granite/mods.index")) {
             if (in == null) throw new IOException("This Granite jar is missing its mod list");
             List<String[]> out = new ArrayList<>();
-            for (String line : new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\\R")) {
-                if (!line.isBlank()) out.add(line.trim().split(" ", 3));
+            for (String line : new String(readAll(in), StandardCharsets.UTF_8).split("\\R")) {
+                if (!line.trim().isEmpty()) out.add(line.trim().split(" ", 3));
             }
             return out;
         }
@@ -205,7 +221,7 @@ public final class Main {
     private static String selfStamp() {
         if (selfStamp == null) {
             try {
-                Path self = Path.of(Main.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+                Path self = Paths.get(Main.class.getProtectionDomain().getCodeSource().getLocation().toURI());
                 selfStamp = VERSION + " " + Files.size(self) + " " + Files.getLastModifiedTime(self).toMillis();
             } catch (Exception e) {
                 selfStamp = VERSION + " " + System.nanoTime();
@@ -217,17 +233,17 @@ public final class Main {
     private static Path extract(String resource, Path out) throws IOException {
         Files.createDirectories(out.getParent());
         Path stamp = out.resolveSibling(out.getFileName() + ".stamp");
-        if (Files.exists(out) && Files.exists(stamp) && Files.readString(stamp).equals(selfStamp())) return out;
+        if (Files.exists(out) && Files.exists(stamp) && readString(stamp).equals(selfStamp())) return out;
         try (InputStream in = Main.class.getResourceAsStream("/" + resource)) {
             if (in == null) throw new IOException("Missing from this jar: " + resource);
-            byte[] data = in.readAllBytes();
+            byte[] data = readAll(in);
             if (!(Files.exists(out) && Files.size(out) == data.length && hashBytes(data).equals(hash(out, "SHA-256")))) {
                 Path tmp = out.resolveSibling(out.getFileName() + ".tmp");
                 Files.write(tmp, data);
                 Files.move(tmp, out, StandardCopyOption.REPLACE_EXISTING);
             }
         }
-        Files.writeString(stamp, selfStamp());
+        writeString(stamp, selfStamp());
         return out;
     }
 
@@ -259,7 +275,7 @@ public final class Main {
             ZipEntry entry = zip.getEntry("fabric.mod.json");
             if (entry == null) return ids;
             try (InputStream in = zip.getInputStream(entry)) {
-                Map<String, Object> json = Json.obj(Json.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8)));
+                Map<String, Object> json = Json.obj(Json.parse(new String(readAll(in), StandardCharsets.UTF_8)));
                 for (String k : new String[] {"breaks", "conflicts"}) {
                     Object o = json.get(k);
                     if (o instanceof Map) ids.addAll(((Map<String, Object>) o).keySet());
@@ -282,7 +298,7 @@ public final class Main {
             ZipEntry entry = zip.getEntry("fabric.mod.json");
             if (entry == null) return ids;
             try (InputStream in = zip.getInputStream(entry)) {
-                Object id = Json.obj(Json.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8))).get("id");
+                Object id = Json.obj(Json.parse(new String(readAll(in), StandardCharsets.UTF_8))).get("id");
                 if (id != null) ids.add(id.toString());
             }
         } catch (Exception ignored) { }
@@ -305,21 +321,22 @@ public final class Main {
     private static void writeC2meDefaults(List<Path> addMods) {
         boolean c2me = false;
         for (Path p : addMods) if (p.getFileName().toString().startsWith("c2me")) c2me = true;
-        Path file = Path.of("config", "c2me.toml");
+        Path file = Paths.get("config", "c2me.toml");
         if (!c2me) return;
         try {
             if (!Files.exists(file)) {
                 Files.createDirectories(file.getParent());
-                Files.writeString(file, "version = 3\n"
+                writeString(file, "version = 3\n"
                     + "defaultGlobalExecutorParallelismExpression = \"" + c2meThreads() + "\"\n"
                     + "[generalOptimizations]\n"
-                    + "midTickChunkTasksInterval = " + MID_TICK + "\n");
+                    + "midTickChunkTasksInterval = " + MID_TICK + "\n"
+                    + ("true".equals(BUILD.getProperty("c2meWorldgen")) ? "[threadedWorldGen]\nenabled = true\n" : ""));
                 return;
             }
-            String text = Files.readString(file);
+            String text = readString(file);
             String updated = text.replaceAll("(?m)^(\\s*midTickChunkTasksInterval\\s*=\\s*)\"default\"", "$1" + MID_TICK);
             if (!updated.equals(text)) {
-                Files.writeString(file, updated);
+                writeString(file, updated);
                 log("Turned on C2ME mid-tick chunk tasks in config/c2me.toml (was at its default)");
             }
         } catch (IOException e) {
@@ -349,20 +366,48 @@ public final class Main {
         return p;
     }
 
+    // ---------------------------------------------------------------- Java
+
+    private static int runningJava() {
+        String v = System.getProperty("java.specification.version", "8");
+        try {
+            return Integer.parseInt(v.startsWith("1.") ? v.substring(2) : v);
+        } catch (NumberFormatException e) {
+            return 8;
+        }
+    }
+
+    /** The Java version a mod jar asks for in its fabric.mod.json, or 0. */
+    private static int neededJava(Path jar) {
+        try (ZipFile zip = new ZipFile(jar.toFile())) {
+            try (InputStream in = zip.getInputStream(zip.getEntry("fabric.mod.json"))) {
+                Object depends = Json.obj(Json.parse(new String(readAll(in), StandardCharsets.UTF_8))).get("depends");
+                Object java = depends instanceof Map ? ((Map<String, Object>) depends).get("java") : null;
+                Matcher m = Pattern.compile("^>=\\s*(\\d+)").matcher(String.valueOf(java));
+                return m.find() ? Integer.parseInt(m.group(1)) : 0;
+            }
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
     // ---------------------------------------------------------------- IO helpers
 
-    private static final HttpClient HTTP = HttpClient.newBuilder()
-        .followRedirects(HttpClient.Redirect.NORMAL)
-        .connectTimeout(Duration.ofSeconds(15))
-        .build();
+    private static HttpURLConnection open(String url) throws IOException {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setConnectTimeout(15_000);
+        c.setReadTimeout(60_000);
+        c.setRequestProperty("User-Agent", "granite/" + VERSION);
+        if (c.getResponseCode() != 200) {
+            c.disconnect();
+            throw new IOException("HTTP " + c.getResponseCode() + " from " + url);
+        }
+        return c;
+    }
 
     private static String getString(String url) throws IOException {
-        try {
-            HttpResponse<String> r = HTTP.send(request(url), HttpResponse.BodyHandlers.ofString());
-            if (r.statusCode() != 200) throw new IOException("HTTP " + r.statusCode() + " from " + url);
-            return r.body();
-        } catch (InterruptedException e) {
-            throw new IOException(e);
+        try (InputStream in = open(url).getInputStream()) {
+            return new String(readAll(in), StandardCharsets.UTF_8);
         }
     }
 
@@ -372,25 +417,29 @@ public final class Main {
         IOException last = null;
         for (int attempt = 1; attempt <= 3; attempt++) {
             try {
-                HttpResponse<Path> r = HTTP.send(request(url), HttpResponse.BodyHandlers.ofFile(tmp));
-                if (r.statusCode() != 200) throw new IOException("HTTP " + r.statusCode() + " from " + url);
+                try (InputStream in = open(url).getInputStream()) { Files.copy(in, tmp, StandardCopyOption.REPLACE_EXISTING); }
                 if (!sha1.equalsIgnoreCase(hash(tmp, "SHA-1"))) throw new IOException("Checksum mismatch for " + url);
                 Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING);
                 return;
             } catch (IOException e) {
                 last = e;
-            } catch (InterruptedException e) {
-                throw new IOException(e);
             }
         }
         Files.deleteIfExists(tmp);
         throw last;
     }
 
-    private static HttpRequest request(String url) {
-        return HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofMinutes(5))
-            .header("User-Agent", "granite/" + VERSION).build();
+    private static byte[] readAll(InputStream in) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buf = new byte[1 << 16];
+        int n;
+        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+        return out.toByteArray();
     }
+
+    private static String readString(Path p) throws IOException { return new String(Files.readAllBytes(p), StandardCharsets.UTF_8); }
+
+    private static void writeString(Path p, String s) throws IOException { Files.write(p, s.getBytes(StandardCharsets.UTF_8)); }
 
     static String hash(Path file, String algo) throws IOException {
         try {
@@ -401,14 +450,14 @@ public final class Main {
                 while ((n = in.read(buf)) > 0) md.update(buf, 0, n);
             }
             return hex(md.digest());
-        } catch (java.security.NoSuchAlgorithmException e) {
+        } catch (NoSuchAlgorithmException e) {
             throw new IOException(e);
         }
     }
 
     private static String hashBytes(byte[] data) {
         try { return hex(MessageDigest.getInstance("SHA-256").digest(data)); }
-        catch (java.security.NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
+        catch (NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
     }
 
     private static String hex(byte[] d) {

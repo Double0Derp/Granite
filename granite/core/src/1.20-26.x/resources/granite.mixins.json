@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.granite.core.mixin",
+  "compatibilityLevel": "${mixinCompat}",
+  "plugin": "dev.granite.core.GraniteMixinPlugin",
+  "mixins": [${mixins}],
+  "injectors": { "defaultRequire": 1 }
+}

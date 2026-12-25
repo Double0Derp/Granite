@@ -4,161 +4,184 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Granite: a faster Fabric server in one jar</title>
-<meta name="description" content="One jar that replaces fabric-server-launch.jar, with Fabric Loader and speed mods inside. Free beta for Minecraft 26.1 to 26.4 and 1.21.11.">
-<meta name="granite-repo" content="Double0Derp/Granite">
+<meta name="description" content="One jar that replaces fabric-server-launch.jar, with Fabric Loader and speed mods inside. Free beta for Minecraft 1.20 to 26.4.">
 <link rel="canonical" href="https://granitelauncher.com/">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/img/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
-<meta name="theme-color" content="#6a453d">
+<meta name="theme-color" content="#efedea">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Granite Launcher">
+<meta property="og:site_name" content="Granite">
 <meta property="og:url" content="https://granitelauncher.com/">
 <meta property="og:title" content="Granite: a faster Fabric server in one jar">
-<meta property="og:description" content="One jar that replaces fabric-server-launch.jar, with Fabric Loader and speed mods inside. Free beta for Minecraft 26.1 to 26.4 and 1.21.11.">
+<meta property="og:description" content="One jar that replaces fabric-server-launch.jar, with Fabric Loader and speed mods inside. Free beta for Minecraft 1.20 to 26.4.">
 <meta property="og:image" content="https://granitelauncher.com/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A block of pink granite next to the words Granite Launcher">
+<meta property="og:image:alt" content="A block of pink granite next to the words: A faster Fabric server in one jar">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-
-<div class="slab slab-top">
-  <canvas class="grain" data-seed="7" aria-hidden="true"></canvas>
-  <header class="top">
-    <a class="mark" href="/" aria-label="Granite home"><img src="/img/block-128.png" alt="" width="34" height="34">Granite</a>
-    <nav aria-label="Sections">
-      <a href="#speed">Speed</a>
-      <a href="/server/">Server jar</a>
-      <a class="nav-dl" href="#download">Download</a>
-    </nav>
-  </header>
-  <div class="hero">
-    <h1>A faster Fabric server in one jar.</h1>
-    <p class="lede">Granite replaces <code>fabric-server-launch.jar</code>, with Fabric Loader and speed mods already inside. On our test machine, Minecraft 26.4 worlds loaded nearly twice as fast as on plain Fabric.</p>
-    <div class="actions">
-      <a class="btn" href="#download">Download the server jar</a>
-      <a class="text-link" href="/server/">How to install it</a>
-    </div>
-    <p class="fine">Free beta for Minecraft 26.4, 26.3, 26.2, 26.1 and 1.21.11.</p>
-  </div>
-</div>
+<header class="top">
+  <a class="mark" href="/" aria-label="Granite home"><img src="/img/block-128.png" alt="" width="32" height="32">Granite</a>
+  <nav aria-label="Site">
+    <a href="/#speed">Speed</a>
+    <a href="/#versions">Versions</a>
+    <a href="/server/">Guide</a>
+    <a href="https://github.com/Double0Derp/Granite">GitHub</a>
+  </nav>
+</header>
 
 <main id="main">
-<section id="speed" class="speed">
-  <h2>The same world, loaded twice</h2>
-  <p class="intro">A saved Minecraft 26.4 world of 1,024 chunks and 25,000 entities, loaded by plain Fabric and by Granite on the same 2-core machine. Plain Fabric is what Granite replaces. Replayed at four times speed, at the median times we measured.</p>
-  <figure class="race" aria-labelledby="race-cap">
-    <div class="board">
-      <canvas id="c-van" width="512" height="512" role="img" aria-label="Chunk grid filling at plain Fabric's measured speed, 23.9 seconds"></canvas>
-      <p class="board-label">Plain Fabric <output id="t-van">0.0 s</output></p>
-    </div>
-    <div class="board granite">
-      <canvas id="c-gra" width="512" height="512" role="img" aria-label="Chunk grid filling at Granite's measured speed, 12.6 seconds"></canvas>
-      <p class="board-label">Granite <output id="t-gra">0.0 s</output></p>
-    </div>
-    <figcaption id="race-cap">Each square is one chunk. <button type="button" id="replay">Replay</button></figcaption>
-  </figure>
-
-  <div class="table-wrap">
-  <table class="compare">
-    <caption>Minecraft 26.4. Three runs of each test, taking turns, on a 2-core machine, every Java server on Java 25; the table shows the range. Plain Fabric is Fabric 0.20.1 with no mods. Calcite is a server written from scratch outside Java and can't load Fabric mods; it's here because it's the fastest server we know of.</caption>
-    <thead><tr><th scope="col"><span class="sr">Test</span></th><th scope="col">Vanilla 26.4</th><th scope="col">Plain Fabric</th><th scope="col" class="g">Granite</th><th scope="col">Calcite</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Load a saved world<small>1,024 chunks, 25,000 entities</small></th><td data-label="Vanilla 26.4">20.6 s</td><td data-label="Plain Fabric">20.4–24.6 s</td><td class="g" data-label="Granite">12.3–14.1 s</td><td data-label="Calcite">4.8–5.3 s</td></tr>
-      <tr><th scope="row">Generate new terrain<small>1,024 chunks</small></th><td data-label="Vanilla 26.4">50.5–56.2 s</td><td data-label="Plain Fabric">41.6–50.0 s</td><td class="g" data-label="Granite">31.4–39.8 s</td><td data-label="Calcite">16.3–17.5 s</td></tr>
-      <tr><th scope="row">Time per tick<small>median, 25,000 entities loaded</small></th><td data-label="Vanilla 26.4">173–206 ms</td><td data-label="Plain Fabric">204–212 ms</td><td class="g" data-label="Granite">162–166 ms</td><td data-label="Calcite">204–228 ms</td></tr>
-      <tr><th scope="row">Time per tick<small>median, after generating</small></th><td data-label="Vanilla 26.4">13 ms</td><td data-label="Plain Fabric">13–14 ms</td><td class="g" data-label="Granite">8–10 ms</td><td data-label="Calcite">8 ms</td></tr>
-      <tr><th scope="row">Startup</th><td data-label="Vanilla 26.4">12.4–13.7 s</td><td data-label="Plain Fabric">12.8–14.6 s</td><td class="g" data-label="Granite">16.7–19.0 s</td><td data-label="Calcite">0.4 s</td></tr>
-      <tr><th scope="row">Peak memory<small>loading the saved world</small></th><td data-label="Vanilla 26.4">1.6–1.8 GB</td><td data-label="Plain Fabric">1.8–1.9 GB</td><td class="g" data-label="Granite">1.6–1.8 GB</td><td data-label="Calcite">0.7 GB</td></tr>
-      <tr><th scope="row">Runs Fabric mods</th><td data-label="Vanilla 26.4">No</td><td data-label="Plain Fabric">Yes</td><td class="g" data-label="Granite">Yes</td><td data-label="Calcite">No</td></tr>
-    </tbody>
-  </table>
-  </div>
-  <div class="table-wrap">
-  <table class="compare">
-    <caption>Minecraft 1.21.11, the same tests and machine, every server on Java 25. Granite's 1.21.11 jar also runs on Java 21; in a separate pair of runs it generated the same terrain in 53.4 s on average on Java 21 and 48.0 s on Java 25.</caption>
-    <thead><tr><th scope="col"><span class="sr">Test</span></th><th scope="col">Vanilla 1.21.11</th><th scope="col">Plain Fabric</th><th scope="col" class="g">Granite</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Load a saved world<small>1,024 chunks, 25,000 entities</small></th><td data-label="Vanilla 1.21.11">25.4–35.9 s</td><td data-label="Plain Fabric">24.9–45.0 s</td><td class="g" data-label="Granite">12.3–16.6 s</td></tr>
-      <tr><th scope="row">Generate new terrain<small>1,024 chunks</small></th><td data-label="Vanilla 1.21.11">86.0–111.1 s</td><td data-label="Plain Fabric">84.8–90.0 s</td><td class="g" data-label="Granite">45.8–51.1 s</td></tr>
-      <tr><th scope="row">Time per tick<small>median, 25,000 entities loaded</small></th><td data-label="Vanilla 1.21.11">150–186 ms</td><td data-label="Plain Fabric">146–177 ms</td><td class="g" data-label="Granite">130–188 ms</td></tr>
-      <tr><th scope="row">Time per tick<small>median, after generating</small></th><td data-label="Vanilla 1.21.11">15 ms</td><td data-label="Plain Fabric">16–18 ms</td><td class="g" data-label="Granite">10–12 ms</td></tr>
-      <tr><th scope="row">Startup</th><td data-label="Vanilla 1.21.11">10.6–11.9 s</td><td data-label="Plain Fabric">10.2–12.1 s</td><td class="g" data-label="Granite">12.9–17.1 s</td></tr>
-      <tr><th scope="row">Peak memory<small>loading the saved world</small></th><td data-label="Vanilla 1.21.11">1.6–1.8 GB</td><td data-label="Plain Fabric">1.8–2.0 GB</td><td class="g" data-label="Granite">1.7–1.9 GB</td></tr>
-    </tbody>
-  </table>
-  </div>
-  <p class="note">Where Granite loses: it starts a few seconds more slowly, because Fabric applies its changes while the server starts. On 1.21.11, ticks with 25,000 entities loaded took as long as on plain Fabric. With more CPU cores, loading and generation use more threads, so these 2-core results should improve. <a href="/server/#method">How we tested</a></p>
-</section>
-
-</main>
-
-<section id="download" class="slab slab-end" aria-labelledby="dl-title">
-  <canvas class="grain" data-seed="31" aria-hidden="true"></canvas>
-  <div class="dl-inner">
-    <img class="dl-block" src="/img/block-640.webp" width="640" height="640" alt="">
-    <div class="dl-main">
-      <h2 id="dl-title">Download</h2>
-      <p>Pick the jar that matches your Minecraft version.</p>
-      <div class="status">
-        <h3>Before you install</h3>
-        <p>Granite is a beta, so back up your world first. It runs Fabric mods, not Paper, Spigot or Bukkit plugins.</p>
+<section class="hero" id="download">
+  <div class="hero-text">
+    <h1>A faster Fabric server in one jar.</h1>
+    <p class="lede">Swap <code>fabric-server-launch.jar</code> for Granite. Your world, settings and Fabric mods stay where they are. In our tests, saved worlds loaded 1.4 to 2.9 times as fast as on plain Fabric, depending on the version.</p>
+    <div class="get">
+      <div class="field js">
+        <label for="mc">Minecraft version</label>
+        <select id="mc"><!--options--><optgroup label="Minecraft 26"><option value="26.4" data-jar="granite-26.4-0.4.3-beta.jar" data-size="9.7 MB" data-java="Java 25">26.4</option><option value="26.3" data-jar="granite-26.3-0.4.3-beta.jar" data-size="9.7 MB" data-java="Java 25">26.3</option><option value="26.2" data-jar="granite-26.2-0.4.3-beta.jar" data-size="9.1 MB" data-java="Java 25">26.2</option><option value="26.1" data-jar="granite-26.1-0.4.3-beta.jar" data-size="9.7 MB" data-java="Java 25">26.1</option></optgroup><optgroup label="Minecraft 1.21"><option value="1.21.11" data-jar="granite-1.21.11-0.4.3-beta.jar" data-size="9.6 MB" data-java="Java 21 or newer">1.21.11</option><option value="1.21.10" data-jar="granite-1.21.10-0.4.3-beta.jar" data-size="10.4 MB" data-java="Java 21 or newer">1.21.10</option><option value="1.21.9" data-jar="granite-1.21.9-0.4.3-beta.jar" data-size="10.4 MB" data-java="Java 21 or newer">1.21.9</option><option value="1.21.8" data-jar="granite-1.21.8-0.4.3-beta.jar" data-size="10.4 MB" data-java="Java 21 or newer">1.21.8</option><option value="1.21.7" data-jar="granite-1.21.7-0.4.3-beta.jar" data-size="10.3 MB" data-java="Java 21 or newer">1.21.7</option><option value="1.21.6" data-jar="granite-1.21.6-0.4.3-beta.jar" data-size="10.3 MB" data-java="Java 21 or newer">1.21.6</option><option value="1.21.5" data-jar="granite-1.21.5-0.4.3-beta.jar" data-size="10.3 MB" data-java="Java 21 or newer">1.21.5</option><option value="1.21.4" data-jar="granite-1.21.4-0.4.3-beta.jar" data-size="10.2 MB" data-java="Java 21 or newer">1.21.4</option><option value="1.21.3" data-jar="granite-1.21.3-0.4.3-beta.jar" data-size="10.1 MB" data-java="Java 21 or newer">1.21.3</option><option value="1.21.2" data-jar="granite-1.21.2-0.4.3-beta.jar" data-size="10.0 MB" data-java="Java 21 or newer">1.21.2</option><option value="1.21.1" data-jar="granite-1.21.1-0.4.3-beta.jar" data-size="9.4 MB" data-java="Java 21 or newer">1.21.1</option><option value="1.21" data-jar="granite-1.21-0.4.3-beta.jar" data-size="6.9 MB" data-java="Java 21 or newer">1.21</option></optgroup><optgroup label="Minecraft 1.20"><option value="1.20.6" data-jar="granite-1.20.6-0.4.3-beta.jar" data-size="6.7 MB" data-java="Java 21 or newer">1.20.6</option><option value="1.20.5" data-jar="granite-1.20.5-0.4.3-beta.jar" data-size="6.7 MB" data-java="Java 21 or newer">1.20.5</option><option value="1.20.4" data-jar="granite-1.20.4-0.4.3-beta.jar" data-size="6.8 MB" data-java="Java 17 or newer">1.20.4</option><option value="1.20.3" data-jar="granite-1.20.3-0.4.3-beta.jar" data-size="6.7 MB" data-java="Java 17 or newer">1.20.3</option><option value="1.20.2" data-jar="granite-1.20.2-0.4.3-beta.jar" data-size="6.8 MB" data-java="Java 17 or newer">1.20.2</option><option value="1.20.1" data-jar="granite-1.20.1-0.4.3-beta.jar" data-size="6.9 MB" data-java="Java 17 or newer">1.20.1</option><option value="1.20" data-jar="granite-1.20-0.4.3-beta.jar" data-size="6.8 MB" data-java="Java 17 or newer">1.20</option></optgroup><!--/options--></select>
+      </div>
+      <div>
+        <!--first--><a class="btn" id="dl" href="/downloads/granite-26.4-0.4.3-beta.jar" download>Download for 26.4</a>
+        <p class="fine" id="dl-info">9.7 MB. Needs Java 25.</p><!--/first-->
       </div>
     </div>
   </div>
+  <img class="block" src="/img/block-640.webp" width="640" height="640" alt="" fetchpriority="high">
 </section>
 
-<section class="files" aria-label="All downloads">
-  <div class="table-wrap" id="files">
-  <table class="dl">
-    <thead><tr><th scope="col">For</th><th scope="col">Needs</th><th scope="col">Files</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Server, 26.4</th><td>Any system with Java 25</td><td><a href="/downloads/granite-26.4-0.4.2-beta.jar" download>Granite server for 26.4</a><span class="size">9.7 MB</span> <a href="/server/">Instructions</a></td></tr>
-      <tr><th scope="row">Server, 26.3</th><td>Any system with Java 25</td><td><a href="/downloads/granite-26.3-0.4.2-beta.jar" download>Granite server for 26.3</a><span class="size">9.7 MB</span> <a href="/server/">Instructions</a></td></tr>
-      <tr><th scope="row">Server, 26.2</th><td>Any system with Java 25</td><td><a href="/downloads/granite-26.2-0.4.2-beta.jar" download>Granite server for 26.2</a><span class="size">9.1 MB</span> <a href="/server/">Instructions</a></td></tr>
-      <tr><th scope="row">Server, 26.1</th><td>Any system with Java 25</td><td><a href="/downloads/granite-26.1-0.4.2-beta.jar" download>Granite server for 26.1</a><span class="size">9.7 MB</span> <a href="/server/">Instructions</a></td></tr>
-      <tr><th scope="row">Server, 1.21.11</th><td>Any system with Java 21 or newer; 25 is faster</td><td><a href="/downloads/granite-1.21.11-0.4.2-beta.jar" download>Granite server for 1.21.11</a><span class="size">9.6 MB</span> <a href="/server/">Instructions</a></td></tr>
-    </tbody>
-  </table>
+<section id="speed">
+  <h2>The same world, loaded twice</h2>
+  <p class="intro">1,024 saved chunks and 25,000 entities on the same 2-core machine, replayed at four times speed from the times we measured.</p>
+  <div class="tabs js" role="group" aria-label="Minecraft version tested" id="tabs"></div>
+  <div class="race js">
+    <div class="lane"><canvas id="c-fabric" width="512" height="512" role="img" aria-label="Chunks filling in on plain Fabric"></canvas><p>Plain Fabric <output id="t-fabric"></output></p></div>
+    <div class="lane g"><canvas id="c-granite" width="512" height="512" role="img" aria-label="Chunks filling in on Granite"></canvas><p>Granite <output id="t-granite"></output></p></div>
   </div>
-  <p class="note">To check a server jar, compare it with <a href="/downloads/SHA256SUMS.txt">SHA256SUMS.txt</a>.</p>
+  <p class="js"><button type="button" class="linkish" id="replay">Replay</button></p>
+  <!--panels-->
+  <section class="panel" id="speed-26-4" data-v="26.4" data-fabric="23.9" data-granite="12.6">
+    <h3>Minecraft 26.4</h3>
+    <table class="compare"><thead><tr><th scope="col">Test</th><th scope="col">Vanilla</th><th scope="col">Plain Fabric</th><th scope="col" class=g>Granite</th><th scope="col">Calcite</th></tr></thead><tbody>
+      <tr><th scope="row">Load a saved world<small>1,024 chunks, 25,000 entities</small></th><td data-label="Vanilla">20.6 s</td><td data-label="Plain Fabric">20.4–24.6 s</td><td data-label="Granite" class=g>12.3–14.1 s</td><td data-label="Calcite">4.8–5.3 s</td></tr>
+      <tr><th scope="row">Generate new terrain<small>1,024 chunks</small></th><td data-label="Vanilla">50.5–56.2 s</td><td data-label="Plain Fabric">41.6–50.0 s</td><td data-label="Granite" class=g>31.4–39.8 s</td><td data-label="Calcite">16.3–17.5 s</td></tr>
+      <tr><th scope="row">Time per tick<small>25,000 entities loaded</small></th><td data-label="Vanilla">173–206 ms</td><td data-label="Plain Fabric">204–212 ms</td><td data-label="Granite" class=g>162–166 ms</td><td data-label="Calcite">204–228 ms</td></tr>
+      <tr><th scope="row">Time per tick<small>after generating</small></th><td data-label="Vanilla">13 ms</td><td data-label="Plain Fabric">13–14 ms</td><td data-label="Granite" class=g>8–10 ms</td><td data-label="Calcite">8 ms</td></tr>
+      <tr><th scope="row">Startup</th><td data-label="Vanilla">12.4–13.7 s</td><td data-label="Plain Fabric">12.8–14.6 s</td><td data-label="Granite" class=g>16.7–19.0 s</td><td data-label="Calcite">0.4 s</td></tr>
+      <tr><th scope="row">Peak memory<small>loading the saved world</small></th><td data-label="Vanilla">1.6–1.8 GB</td><td data-label="Plain Fabric">1.8–1.9 GB</td><td data-label="Granite" class=g>1.6–1.8 GB</td><td data-label="Calcite">0.7 GB</td></tr>
+    </tbody></table>
+    <p class="note">Calcite is a server written from scratch outside Java and can&#x27;t run Fabric mods. It&#x27;s here because it&#x27;s the fastest server we know of.</p>
+  </section>
+  <section class="panel" id="speed-1-21-11" data-v="1.21.11" data-fabric="31.6" data-granite="15.6">
+    <h3>Minecraft 1.21.11</h3>
+    <table class="compare"><thead><tr><th scope="col">Test</th><th scope="col">Vanilla</th><th scope="col">Plain Fabric</th><th scope="col" class=g>Granite</th></tr></thead><tbody>
+      <tr><th scope="row">Load a saved world<small>1,024 chunks, 25,000 entities</small></th><td data-label="Vanilla">25.4–35.9 s</td><td data-label="Plain Fabric">24.9–45.0 s</td><td data-label="Granite" class=g>12.3–16.6 s</td></tr>
+      <tr><th scope="row">Generate new terrain<small>1,024 chunks</small></th><td data-label="Vanilla">86.0–111.1 s</td><td data-label="Plain Fabric">84.8–90.0 s</td><td data-label="Granite" class=g>45.8–51.1 s</td></tr>
+      <tr><th scope="row">Time per tick<small>25,000 entities loaded</small></th><td data-label="Vanilla">150–186 ms</td><td data-label="Plain Fabric">146–177 ms</td><td data-label="Granite" class=g>130–188 ms</td></tr>
+      <tr><th scope="row">Time per tick<small>after generating</small></th><td data-label="Vanilla">15 ms</td><td data-label="Plain Fabric">16–18 ms</td><td data-label="Granite" class=g>10–12 ms</td></tr>
+      <tr><th scope="row">Startup</th><td data-label="Vanilla">10.6–11.9 s</td><td data-label="Plain Fabric">10.2–12.1 s</td><td data-label="Granite" class=g>12.9–17.1 s</td></tr>
+      <tr><th scope="row">Peak memory<small>loading the saved world</small></th><td data-label="Vanilla">1.6–1.8 GB</td><td data-label="Plain Fabric">1.8–2.0 GB</td><td data-label="Granite" class=g>1.7–1.9 GB</td></tr>
+    </tbody></table>
+  </section>
+  <section class="panel" id="speed-1-21-1" data-v="1.21.1" data-fabric="24.6" data-granite="8.6">
+    <h3>Minecraft 1.21.1</h3>
+    <table class="compare"><thead><tr><th scope="col">Test</th><th scope="col">Plain Fabric</th><th scope="col" class=g>Granite</th></tr></thead><tbody>
+      <tr><th scope="row">Load a saved world<small>1,024 chunks, 25,000 entities</small></th><td data-label="Plain Fabric">17.3–29.4 s</td><td data-label="Granite" class=g>7.3–9.3 s</td></tr>
+      <tr><th scope="row">Generate new terrain<small>1,024 chunks</small></th><td data-label="Plain Fabric">97.7–108.3 s</td><td data-label="Granite" class=g>43.5–51.8 s</td></tr>
+      <tr><th scope="row">Time per tick<small>25,000 entities loaded</small></th><td data-label="Plain Fabric">117–136 ms</td><td data-label="Granite" class=g>103–133 ms</td></tr>
+      <tr><th scope="row">Time per tick<small>after generating</small></th><td data-label="Plain Fabric">7.5–7.7 ms</td><td data-label="Granite" class=g>5.1–6.3 ms</td></tr>
+      <tr><th scope="row">Startup<small>with a saved world</small></th><td data-label="Plain Fabric">18.0–18.6 s</td><td data-label="Granite" class=g>12.4–14.0 s</td></tr>
+      <tr><th scope="row">Peak memory<small>loading the saved world</small></th><td data-label="Plain Fabric">1.6–1.8 GB</td><td data-label="Granite" class=g>1.8–2.0 GB</td></tr>
+    </tbody></table>
+  </section>
+  <section class="panel" id="speed-1-20-1" data-v="1.20.1" data-fabric="14.3" data-granite="10.3">
+    <h3>Minecraft 1.20.1</h3>
+    <table class="compare"><thead><tr><th scope="col">Test</th><th scope="col">Plain Fabric</th><th scope="col" class=g>Granite</th></tr></thead><tbody>
+      <tr><th scope="row">Load a saved world<small>1,024 chunks, 25,000 entities</small></th><td data-label="Plain Fabric">10.8–35.4 s</td><td data-label="Granite" class=g>8.3–13.3 s</td></tr>
+      <tr><th scope="row">Generate new terrain<small>1,024 chunks</small></th><td data-label="Plain Fabric">50.1–64.9 s</td><td data-label="Granite" class=g>31.1–36.1 s</td></tr>
+      <tr><th scope="row">Startup<small>with a saved world</small></th><td data-label="Plain Fabric">21.9–28.4 s</td><td data-label="Granite" class=g>15.9–22.7 s</td></tr>
+      <tr><th scope="row">Peak memory<small>loading the saved world</small></th><td data-label="Plain Fabric">2.1–2.5 GB</td><td data-label="Granite" class=g>2.2–3.0 GB</td></tr>
+    </tbody></table>
+    <p class="note">Minecraft 1.20.1 has no command for reading tick times, so they aren&#x27;t listed.</p>
+  </section>
+  <!--/panels-->
+  <p class="note">Ranges from repeated runs. On 26.4 and 1.21.11, Granite takes a few seconds longer to start. Versions not listed here are tested to work but not timed. <a href="/server/#method">How we tested</a></p>
 </section>
 
-<section id="faq" class="faq-section">
+<section id="install">
+  <h2>Switching takes a minute</h2>
+  <ol class="steps">
+    <li>Back up your world. Granite is a beta.</li>
+    <li>Put the Granite jar in your server folder and delete <code>fabric-server-launch.jar</code>.</li>
+    <li>Start it with this command, or set the jar name in your host's panel.
+      <div class="command">
+        <div class="field js"><label for="mem">Memory, GB</label><select id="mem"><option>2</option><option selected>4</option><option>6</option><option>8</option><option>12</option><option>16</option></select></div>
+        <pre><!--cmd--><code id="cmd">java -Xms4G -Xmx4G -jar granite-26.4-0.4.3-beta.jar nogui</code><!--/cmd--></pre>
+        <button type="button" class="btn quiet js" id="copy">Copy</button>
+      </div>
+    </li>
+  </ol>
+  <p class="note">The first start downloads Minecraft's own <code>server.jar</code> from Mojang. <a href="/server/">Full guide</a></p>
+</section>
+
+<section id="versions">
+  <h2>Every version</h2>
+  <div class="scroll"><table class="list">
+    <thead><tr><th scope="col">Minecraft</th><th scope="col">Needs</th><th scope="col">Server</th><th scope="col">Mod only</th></tr></thead>
+    <tbody><!--rows-->
+      <tr><th scope="row">26.4</th><td>Java 25</td><td><a href="/downloads/granite-26.4-0.4.3-beta.jar" download>Server jar</a> <span class="size">9.7 MB</span></td><td><a href="/downloads/granite-core-mc26.4-0.4.3-beta.jar" download>Core mod</a></td></tr>
+      <tr><th scope="row">26.3</th><td>Java 25</td><td><a href="/downloads/granite-26.3-0.4.3-beta.jar" download>Server jar</a> <span class="size">9.7 MB</span></td><td><a href="/downloads/granite-core-mc26.3-0.4.3-beta.jar" download>Core mod</a></td></tr>
+      <tr><th scope="row">26.2</th><td>Java 25</td><td><a href="/downloads/granite-26.2-0.4.3-beta.jar" download>Server jar</a> <span class="size">9.1 MB</span></td><td><a href="/downloads/granite-core-mc26.2-0.4.3-beta.jar" download>Core mod</a></td></tr>
+      <tr><th scope="row">26.1</th><td>Java 25</td><td><a href="/downloads/granite-26.1-0.4.3-beta.jar" download>Server jar</a> <span class="size">9.7 MB</span></td><td><a href="/downloads/granite-core-mc26.1-0.4.3-beta.jar" download>Core mod</a></td></tr>
+      <tr><th scope="row">1.21.11</th><td>Java 21+</td><td><a href="/downloads/granite-1.21.11-0.4.3-beta.jar" download>Server jar</a> <span class="size">9.6 MB</span></td><td><a href="/downloads/granite-core-mc1.21.11-0.4.3-beta.jar" download>Core mod</a></td></tr>
+      <tr><th scope="row">1.21.10</th><td>Java 21+</td><td><a href="/downloads/granite-1.21.10-0.4.3-beta.jar" download>Server jar</a> <span class="size">10.4 MB</span></td><td><a href="/downloads/granite-core-mc1.21.10-0.4.3-beta.jar" download>Core mod</a></td></tr>
+      <tr><th scope="row">1.21.9</th><td>Java 21+</td><td><a href="/downloads/granite-1.21.9-0.4.3-beta.jar" download>Server jar</a> <span class="size">10.4 MB</span></td><td><a href="/downloads/granite-core-mc1.21.9-0.4.3-beta.jar" download>Core mod</a></td></tr>
+      <tr><th scope="row">1.21.8</th><td>Java 21+</td><td><a href="/downloads/granite-1.21.8-0.4.3-beta.jar" download>Server jar</a> <span class="size">10.4 MB</span></td><td><a href="/downloads/granite-core-mc1.21.8-0.4.3-beta.jar" download>Core mod</a></td></tr>
+      <tr><th scope="row">1.21.7</th><td>Java 21+</td><td><a href="/downloads/granite-1.21.7-0.4.3-beta.jar" download>Server jar</a> <span class="size">10.3 MB</span></td><td><a href="/downloads/granite-core-mc1.21.7-0.4.3-beta.jar" download>Core mod</a></td></tr>
+      <tr><th scope="row">1.21.6</th><td>Java 21+</td><td><a href="/downloads/granite-1.21.6-0.4.3-beta.jar" download>Server jar</a> <span class="size">10.3 MB</span></td><td><a href="/downloads/granite-core-mc1.21.6-0.4.3-beta.jar" download>Core mod</a></td></tr>
+      <tr><th scope="row">1.21.5</th><td>Java 21+</td><td><a href="/downloads/granite-1.21.5-0.4.3-beta.jar" download>Server jar</a> <span class="size">10.3 MB</span></td><td><a href="/downloads/granite-core-mc1.21.5-0.4.3-beta.jar" download>Core mod</a></td></tr>
+      <tr><th scope="row">1.21.4</th><td>Java 21+</td><td><a href="/downloads/granite-1.21.4-0.4.3-beta.jar" download>Server jar</a> <span class="size">10.2 MB</span></td><td><a href="/downloads/granite-core-mc1.21.4-0.4.3-beta.jar" download>Core mod</a></td></tr>
+      <tr><th scope="row">1.21.3</th><td>Java 21+</td><td><a href="/downloads/granite-1.21.3-0.4.3-beta.jar" download>Server jar</a> <span class="size">10.1 MB</span></td><td><a href="/downloads/granite-core-mc1.21.3-0.4.3-beta.jar" download>Core mod</a></td></tr>
+      <tr><th scope="row">1.21.2</th><td>Java 21+</td><td><a href="/downloads/granite-1.21.2-0.4.3-beta.jar" download>Server jar</a> <span class="size">10.0 MB</span></td><td><a href="/downloads/granite-core-mc1.21.2-0.4.3-beta.jar" download>Core mod</a></td></tr>
+      <tr><th scope="row">1.21.1</th><td>Java 21+</td><td><a href="/downloads/granite-1.21.1-0.4.3-beta.jar" download>Server jar</a> <span class="size">9.4 MB</span></td><td><a href="/downloads/granite-core-mc1.21.1-0.4.3-beta.jar" download>Core mod</a></td></tr>
+      <tr><th scope="row">1.21</th><td>Java 21+</td><td><a href="/downloads/granite-1.21-0.4.3-beta.jar" download>Server jar</a> <span class="size">6.9 MB</span></td><td><a href="/downloads/granite-core-mc1.21-0.4.3-beta.jar" download>Core mod</a></td></tr>
+      <tr><th scope="row">1.20.6</th><td>Java 21+</td><td><a href="/downloads/granite-1.20.6-0.4.3-beta.jar" download>Server jar</a> <span class="size">6.7 MB</span></td><td><a href="/downloads/granite-core-mc1.20.6-0.4.3-beta.jar" download>Core mod</a></td></tr>
+      <tr><th scope="row">1.20.5</th><td>Java 21+</td><td><a href="/downloads/granite-1.20.5-0.4.3-beta.jar" download>Server jar</a> <span class="size">6.7 MB</span></td><td><a href="/downloads/granite-core-mc1.20.5-0.4.3-beta.jar" download>Core mod</a></td></tr>
+      <tr><th scope="row">1.20.4</th><td>Java 17+</td><td><a href="/downloads/granite-1.20.4-0.4.3-beta.jar" download>Server jar</a> <span class="size">6.8 MB</span></td><td><a href="/downloads/granite-core-mc1.20.4-0.4.3-beta.jar" download>Core mod</a></td></tr>
+      <tr><th scope="row">1.20.3</th><td>Java 17+</td><td><a href="/downloads/granite-1.20.3-0.4.3-beta.jar" download>Server jar</a> <span class="size">6.7 MB</span></td><td><a href="/downloads/granite-core-mc1.20.3-0.4.3-beta.jar" download>Core mod</a></td></tr>
+      <tr><th scope="row">1.20.2</th><td>Java 17+</td><td><a href="/downloads/granite-1.20.2-0.4.3-beta.jar" download>Server jar</a> <span class="size">6.8 MB</span></td><td><a href="/downloads/granite-core-mc1.20.2-0.4.3-beta.jar" download>Core mod</a></td></tr>
+      <tr><th scope="row">1.20.1</th><td>Java 17+</td><td><a href="/downloads/granite-1.20.1-0.4.3-beta.jar" download>Server jar</a> <span class="size">6.9 MB</span></td><td><a href="/downloads/granite-core-mc1.20.1-0.4.3-beta.jar" download>Core mod</a></td></tr>
+      <tr><th scope="row">1.20</th><td>Java 17+</td><td><a href="/downloads/granite-1.20-0.4.3-beta.jar" download>Server jar</a> <span class="size">6.8 MB</span></td><td><a href="/downloads/granite-core-mc1.20-0.4.3-beta.jar" download>Core mod</a></td></tr>
+    <!--/rows--></tbody>
+  </table></div>
+  <p class="note">Mod only is Granite's own part on its own, for <code>mods/</code> on a normal Fabric server. <a href="/downloads/SHA256SUMS.txt">Checksums</a></p>
+</section>
+
+<section id="questions">
   <h2>Questions</h2>
   <div class="faq">
-    <details>
-      <summary>Is Granite made by Mojang or Microsoft?</summary>
-      <p>No. Granite is an independent project. It isn't an official Minecraft product and isn't approved by or associated with Mojang or Microsoft.</p>
-    </details>
-    <details>
-      <summary>Do players need to install anything?</summary>
-      <p>Granite itself goes only on the server. Players join with the matching Minecraft version, plus whatever your own mods require.</p>
-    </details>
-    <details>
-      <summary>Which Java do I need?</summary>
-      <p>Java 25 for 26.1 to 26.4. The 1.21.11 jar runs on Java 21 or newer, and is faster on 25.</p>
-    </details>
+    <details><summary>Will my mods and plugins work?</summary><p>Fabric mods for your Minecraft version, yes. Paper, Spigot and Bukkit plugins, no. If you already use one of the built-in mods, your copy is used instead.</p></details>
+    <details><summary>Do players need to install anything?</summary><p>No. Players join with the normal game, plus whatever your own mods require.</p></details>
+    <details><summary>Can I go back?</summary><p>Yes. Granite saves worlds in Minecraft's normal format, and we check that the vanilla server can open them. Put your old jar back and start the server.</p></details>
+    <details><summary>Is Granite made by Mojang or Microsoft?</summary><p>No. Granite is an independent project and isn't approved by or associated with Mojang or Microsoft.</p></details>
   </div>
 </section>
+</main>
 
 <footer class="foot">
-  <div class="foot-brand"><img src="/img/block-128.png" alt="" width="28" height="28"><span>Granite</span></div>
-  <nav aria-label="Site">
-    <a href="/server/">Server jar</a>
+  <nav aria-label="Footer">
+    <a href="/">Home</a>
+    <a href="/server/">Guide</a>
     <a href="/privacy/">Privacy</a>
     <a href="/terms/">Terms</a>
-    <a href="https://github.com/Double0Derp/Granite">Source code</a>
     <a href="https://github.com/Double0Derp/Granite/issues">Report a problem</a>
   </nav>
   <p>NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p>
 </footer>
-
 <script src="/site.js"></script>
 </body>
 </html>
