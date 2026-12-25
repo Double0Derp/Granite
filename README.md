@@ -15,8 +15,9 @@ A faster Minecraft server that still runs Fabric mods, for every Minecraft versi
 ## Publish
 
 1. Push this folder to a new GitHub repository.
-2. **Site:** in the repository's Settings, open Pages and choose "Deploy from a branch", branch `main`, folder `/docs`. The site is served at https://granitelauncher.com (set by `docs/CNAME`). The jars are served from the site itself, from `docs/downloads/`: after building every version, run `python3 granite/scripts/build_site.py`, which copies the jars there, writes `SHA256SUMS.txt`, and fills in the version picker, the download table and the speed tables (from `granite/bench/published.json`) in `docs/index.html`.
-3. **Release:** on GitHub, open Actions, choose "Build and release", click "Run workflow" and enter the version tag, for example `v0.4.0`. Pushing that tag (`git tag v0.4.0 && git push origin v0.4.0`) does the same. The workflow builds the jars and the launcher for every system, including the Windows installer, and publishes them as a pre-release with `SHA256SUMS.txt`. The website doesn't read releases: update it with `build_site.py` as above.
+2. **Site:** in the repository's Settings, open Pages and choose "Deploy from a branch", branch `main`, folder `/docs`. The site is served at https://granitelauncher.com (set by `docs/CNAME`). The jars are not kept in the repository: every download link on the site goes to a file on the GitHub release, and the checksum link to the release's `SHA256SUMS.txt`.
+3. **Release:** on GitHub, open Actions, choose "Build and release", click "Run workflow" and enter the version tag, for example `v0.4.0`. Pushing that tag (`git tag v0.4.0 && git push origin v0.4.0`) does the same. The workflow builds the jars and the launcher for every system, including the Windows installer, and publishes them as a pre-release with `SHA256SUMS.txt`. If the launcher fails to build, the jars are still released without it.
+4. **Point the site at the release:** once the release is published, run `python3 granite/scripts/build_site.py` and commit `docs/index.html`. It reads the release's files and their sizes from GitHub, stops if a jar is missing, and fills in the version picker, the download table, the checksum link and the speed tables (from `granite/bench/published.json`). Don't merge a site change that links to a release before that release is published, or the download buttons will lead nowhere.
 
 ## Build locally
 
@@ -39,7 +40,7 @@ cd launcher && npm ci && npm test && npm start
 
 ### Adding a Minecraft version
 
-`granite/versions/<version>.properties` says what differs between versions: the Java release, the bundled mods, and whether the game is obfuscated (then Granite Core is built against Mojang's official names and remapped). Folders in `granite/core/src/` are named after the versions they serve, such as `1.20-1.21.5`; each version compiles every folder it falls in, and the narrower one wins. `scripts/pin_bundle.py` pins the mods, and `scripts/build_site.py` puts the built jars on the website.
+`granite/versions/<version>.properties` says what differs between versions: the Java release, the bundled mods, and whether the game is obfuscated (then Granite Core is built against Mojang's official names and remapped). Folders in `granite/core/src/` are named after the versions they serve, such as `1.20-1.21.5`; each version compiles every folder it falls in, and the narrower one wins. `scripts/pin_bundle.py` pins the mods, and `scripts/build_site.py` points the website at a published release.
 
 ## Microsoft sign-in in the launcher
 

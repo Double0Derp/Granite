@@ -1,4 +1,6 @@
 # build output
+# jars are published as GitHub release files, never committed (see granite/scripts/build_site.py)
+docs/downloads/
 granite/**/build/
 granite/.gradle/
 launcher/node_modules/
