@@ -35,6 +35,20 @@ for p in vs:
     shutil.copy(os.path.join(ROOT, 'server', 'build', f'mc{mc}', 'libs', p['jar']), OUT)
     shutil.copy(os.path.join(ROOT, 'core', 'build', f'mc{mc}', 'libs', p['core']), OUT)
     p['size'] = f"{os.path.getsize(os.path.join(OUT, p['jar'])) / 1048576:.1f} MB"
+# The oldest servers (old/build.py). Only versions in old/tested.json are listed.
+OLD = os.path.join(ROOT, 'old')
+old = []
+tested = {t['id'] for t in json.load(open(os.path.join(OLD, 'tested.json')))}
+for v in json.load(open(os.path.join(OLD, 'versions.json'))):
+    d = os.path.join(OLD, 'build', v['id'])
+    p = {'minecraft_version': v['id'], 'java_version': '8', 'jar': f'granite-{v["id"]}-{version}.jar', 'core': f'granite-core-mc{v["id"]}-{version}.jar', 'own': not v['mojang']}
+    if v['id'] not in tested:
+        continue
+    for f in (p['jar'], p['core']):
+        shutil.copy(os.path.join(d, f), OUT)
+    p['size'] = f"{os.path.getsize(os.path.join(OUT, p['jar'])) / 1048576:.1f} MB"
+    old.append(p)
+vs += old
 with open(os.path.join(OUT, 'SHA256SUMS.txt'), 'w') as f:
     for n in sorted(os.listdir(OUT)):
         if n.endswith('.jar'):
@@ -43,14 +57,26 @@ with open(os.path.join(OUT, 'SHA256SUMS.txt'), 'w') as f:
 groups = {}
 for p in vs:
     mc = p['minecraft_version']
-    groups.setdefault('26' if mc.startswith('26') else '.'.join(mc.split('.')[:2]), []).append(p)
+    groups.setdefault('Alpha' if mc[0] == 'a' else 'Beta' if mc[0] == 'b' else 'Release 1.0 to 1.3' if p.get('java_version') == '8'
+                      else 'Minecraft 26' if mc.startswith('26') else 'Minecraft ' + '.'.join(mc.split('.')[:2]), []).append(p)
+def label(mc):
+    return {'a': 'Alpha ', 'b': 'Beta '}.get(mc[0], '') + mc.lstrip('ab')
 java = lambda p: f"Java {p['java_version']}" + (' or newer' if p['java_version'] != '25' else '')
-options = ''.join(f'<optgroup label="Minecraft {g}">' + ''.join(
-    f'<option value="{p["minecraft_version"]}" data-jar="{p["jar"]}" data-size="{p["size"]}" data-java="{java(p)}">{p["minecraft_version"]}</option>' for p in ps)
+options = ''.join(f'<optgroup label="{g}">' + ''.join(
+    f'<option value="{p["minecraft_version"]}" data-jar="{p["jar"]}" data-size="{p["size"]}" data-java="{java(p)}"{" data-own" if p.get("own") else ""}>{label(p["minecraft_version"])}</option>' for p in ps)
     + '</optgroup>' for g, ps in groups.items())
-rows = ''.join(f'\n      <tr><th scope="row">{p["minecraft_version"]}</th><td>{java(p).replace(" or newer", "+")}</td>'
-               f'<td><a href="/downloads/{p["jar"]}" download>Server jar</a> <span class="size">{p["size"]}</span></td>'
-               f'<td><a href="/downloads/{p["core"]}" download>Core mod</a></td></tr>' for p in vs) + '\n    '
+def row(p):
+    return (f'\n      <tr><th scope="row">{label(p["minecraft_version"])}</th><td>{java(p).replace(" or newer", "+")}{", your server.jar" if p.get("own") else ""}</td>'
+            f'<td><a href="/downloads/{p["jar"]}" download>Server jar</a> <span class="size">{p["size"]}</span></td>'
+            f'<td><a href="/downloads/{p["core"]}" download>Core mod</a></td></tr>')
+
+
+rows = ''
+for k, (g, ps) in enumerate(groups.items()):
+    rows += (f'\n  <details{" open" if k == 0 else ""}><summary>{g} <span class="size">{len(ps)} versions</span></summary><div class="scroll"><table class="list">'
+             '<thead><tr><th scope="col">Version</th><th scope="col">Needs</th><th scope="col">Server</th><th scope="col">Mod only</th></tr></thead><tbody>'
+             + ''.join(map(row, ps)) + '\n    </tbody></table></div></details>')
+rows += '\n  '
 pub = json.load(open(os.path.join(ROOT, 'bench', 'published.json'), encoding='utf-8'))
 panels = ''
 for i, (mc, b) in enumerate(pub.items()):

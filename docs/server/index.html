@@ -46,9 +46,14 @@
     <li>Remove <code>fabric-server-launch.jar</code>, or on a hosting panel, change the server jar's name to Granite's.</li>
     <li>Start the server. The first start downloads Mojang's <code>server.jar</code> and checks it against Mojang's published hash.</li>
   </ol>
-  <p>Minecraft 26.1 to 26.4 need Java 25. 1.20.5 to 1.21.11 need Java 21 or newer, and 1.20 to 1.20.4 need Java 17 or newer. If your Java is too old, Granite says so and stops.</p>
+  <p>Minecraft 26.1 to 26.4 need Java 25. 1.20.5 to 1.21.11 need Java 21 or newer, 1.20 to 1.20.4 need Java 17 or newer, and 1.3.2 and older run on Java 8. If your Java is too old, Granite says so and stops.</p>
+
+  <h2 id="old">Alpha, Beta and 1.0 to 1.3.2</h2>
+  <p>These run on Java 8 or newer. Mojang still offers the 1.2.5, 1.3.1 and 1.3.2 servers, and Granite downloads those itself. For the rest, put your own original server jar in the folder under any name. Granite checks that it's the real one and starts from it. Minecraft's code is never inside a Granite jar.</p>
+  <p>No speed mods exist for versions this old, so these jars contain only Fabric Loader and Granite's own changes: chunks are prepared ahead on other processor cores, and on some versions lighting and chunk lookups are faster. The world comes out the same as on the original server. Mods need to be made for Ornithe, the Fabric project for old versions.</p>
 
   <h2>What's inside</h2>
+  <p>For 1.20 and newer:</p>
   <dl>
     <dt>Granite Core</dt><dd>Loads a <code>/forceload</code> area in parallel, builds a loaded villager's AI once instead of several times, remembers stronghold positions between starts, and skips rewriting chunks nobody changed.</dd>
     <dt>Lithium</dt><dd>Faster game logic.</dd>

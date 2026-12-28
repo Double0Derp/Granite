@@ -160,6 +160,8 @@ public final class Main {
 
     private static void ensureVanillaServer(Path jar) throws Exception {
         Files.createDirectories(HOME);
+        String own = BUILD.getProperty("serverSha1");
+        if (own != null) { checkOwnServer(jar, own); return; }
         Path cache = HOME.resolve("minecraft-" + MC + ".json");
         Map<String, Object> version;
         // Fast path: server.jar already matches the hash saved from Mojang's version info, no network needed.
@@ -199,6 +201,28 @@ public final class Main {
         if (Files.exists(jar)) log(jar + " is not the Minecraft " + MC + " server, replacing it.");
         log("Downloading the Minecraft " + MC + " server from Mojang...");
         download((String) server.get("url"), jar, sha1);
+    }
+
+    /** Mojang no longer offers downloads of its oldest servers, so for those the owner brings the file. */
+    private static void checkOwnServer(Path jar, String sha1) throws IOException {
+        if (Files.exists(jar) && sha1.equalsIgnoreCase(hash(jar, "SHA-1"))) return;
+        // Any file name will do: look for the right jar next to Granite and copy it into place.
+        if (!Files.exists(jar)) {
+            try (DirectoryStream<Path> ds = Files.newDirectoryStream(Paths.get(""), "*.jar")) {
+                for (Path p : ds) {
+                    if (Files.size(p) > 3_000_000 || !sha1.equalsIgnoreCase(hash(p, "SHA-1"))) continue; // these servers are all under 2 MB
+                    Files.copy(p, jar);
+                    log("Found the Minecraft " + MC + " server in " + p + ", saved it as " + jar + ".");
+                    return;
+                }
+            }
+        }
+        System.err.println(Files.exists(jar)
+            ? "[Granite] " + jar + " is not the original Minecraft " + MC + " server."
+            : "[Granite] There is no " + jar + " here.");
+        System.err.println("[Granite] Mojang doesn't offer the Minecraft " + MC + " server for download any more, so Granite can't fetch it.");
+        System.err.println("[Granite] Put your own unmodified copy in this folder, under any name. Its SHA-1 is " + sha1 + ".");
+        System.exit(1);
     }
 
     // ---------------------------------------------------------------- built-in mods
