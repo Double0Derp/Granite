@@ -12,8 +12,8 @@ const $ = (s) => document.querySelector(s);
   function update() {
     const o = mc.selectedOptions[0];
     dl.href = `${base}/${o.dataset.jar}`;
-    dl.textContent = `Download for ${o.value}`;
-    info.textContent = `${o.dataset.size}. Needs ${o.dataset.java}.`;
+    dl.textContent = `Download for ${o.textContent}`;
+    info.textContent = `${o.dataset.size}. Needs ${o.dataset.java}${'own' in o.dataset ? " and your own copy of the original server.jar, because Mojang doesn't offer it any more" : ''}.`;
     cmd.textContent = `java -Xms${mem.value}G -Xmx${mem.value}G -jar ${o.dataset.jar} nogui`;
   }
   mc.addEventListener('change', () => { update(); history.replaceState(null, '', `?v=${mc.value}${location.hash}`); });

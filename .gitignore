@@ -11,3 +11,4 @@ granite/server/bundle/*/mods/*.jar
 launcher/resources/**/*.jar
 launcher-mods/
 __pycache__/
+granite/old/build/

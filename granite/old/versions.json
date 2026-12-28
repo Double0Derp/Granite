@@ -1,0 +1,356 @@
+[
+{
+"id": "1.3.2",
+"sha1": "3de2ae6c488135596e073a9589842800c9f53bfe",
+"mojang": true,
+"date": "2012-08-16"
+},
+{
+"id": "1.3.1",
+"sha1": "82563ce498bfc1fc8a2cb5bf236f7da86a390646",
+"mojang": true,
+"date": "2012-08-01"
+},
+{
+"id": "1.2.5",
+"sha1": "d8321edc9470e56b8ad5c67bbd16beba25843336",
+"mojang": true,
+"date": "2012-04-04"
+},
+{
+"id": "1.2.4",
+"sha1": "ab5203296605bdb3a020b8b4ea6c8d03fd3a3e66",
+"mojang": false,
+"date": "2012-03-22"
+},
+{
+"id": "1.2.3",
+"sha1": "d0e0dab53361e16e154f5b6cba2a7d8e4323fb8e",
+"mojang": false,
+"date": "2012-03-02"
+},
+{
+"id": "1.2.2",
+"sha1": "673f50223b363c4c474d520c99104bd8481f0ce6",
+"mojang": false,
+"date": "2012-03-01"
+},
+{
+"id": "1.2.1",
+"sha1": "50bbca507680a248c4d8e965c800593dc5853026",
+"mojang": false,
+"date": "2012-03-01"
+},
+{
+"id": "1.2",
+"sha1": "f57cc386c4782fc9c21e2a0e970ceac574e6963a",
+"mojang": false,
+"date": "2012-02-29"
+},
+{
+"id": "1.1",
+"sha1": "3dbadea4e8a0923ac5fde9f4b9e98a244ea2589a",
+"mojang": false,
+"date": "2012-01-12"
+},
+{
+"id": "1.0.1",
+"sha1": "ecf944fcef1a630f95ded840de0059d4922f81c2",
+"mojang": false,
+"date": "2011-11-24"
+},
+{
+"id": "1.0.0",
+"sha1": "38cafa1bf1e927c5cdb4cfb8cc6a34dfdcfab2b8",
+"mojang": false,
+"date": "2011-11-18"
+},
+{
+"id": "b1.8.1",
+"sha1": "79c4f3dc88d06db359dbf5cfedbbbd120d73bf4f",
+"mojang": false,
+"date": "2011-09-15"
+},
+{
+"id": "b1.8",
+"sha1": "8cdfd85eaebfb1f0c70fd4b2d5301a547e2d4caa",
+"mojang": false,
+"date": "2011-09-14"
+},
+{
+"id": "b1.7.3",
+"sha1": "2f90dc1cb5ca7e9d71786801b307390a67fcf954",
+"mojang": false,
+"date": "2011-07-08"
+},
+{
+"id": "b1.7.2",
+"sha1": "ee32a882e364c0021060853f5fcdf1b83e985904",
+"mojang": false,
+"date": "2011-07-01"
+},
+{
+"id": "b1.7_01",
+"sha1": "2838451ebb627d71e5d245952a61e9d71e284f6c",
+"mojang": false,
+"date": "2011-06-30"
+},
+{
+"id": "b1.7",
+"sha1": "0d841f7f651822120650a2e700832626f8206d89",
+"mojang": false,
+"date": "2011-06-30"
+},
+{
+"id": "b1.6.6",
+"sha1": "e6c5db853f3b019599c24ce3d97b45bb7d8e02bd",
+"mojang": false,
+"date": "2011-05-31"
+},
+{
+"id": "b1.6.5",
+"sha1": "781e69c6881626f77c9f168ae4f307ae1422552e",
+"mojang": false,
+"date": "2011-05-28"
+},
+{
+"id": "b1.6.4",
+"sha1": "730f8d9484f8441816c89fa7093fc34bac98eb57",
+"mojang": false,
+"date": "2011-05-26"
+},
+{
+"id": "b1.6.3",
+"sha1": "7a6bdde77bfa74e3ec24277ad3e72080e1f43d7e",
+"mojang": false,
+"date": "2011-05-26"
+},
+{
+"id": "b1.6.2",
+"sha1": "130efd76373c39b87c6fe14215ed820d67e5278c",
+"mojang": false,
+"date": "2011-05-26"
+},
+{
+"id": "b1.6.1",
+"sha1": "9dbf061d310e96bcd808a8b1705196fbd0b5a081",
+"mojang": false,
+"date": "2011-05-26"
+},
+{
+"id": "b1.6",
+"sha1": "0adfbfb0ed16cce54c131d98fe50c911c86a9d9c",
+"mojang": false,
+"date": "2011-05-26"
+},
+{
+"id": "b1.5_02",
+"sha1": "a17bcc9bcbe0685dd485f9fb15764e85b5888619",
+"mojang": false,
+"date": "2011-04-20"
+},
+{
+"id": "b1.5_01",
+"sha1": "959fae45253fce44b7db37b594f2ebd8d670dd22",
+"mojang": false,
+"date": "2011-04-20"
+},
+{
+"id": "b1.5",
+"sha1": "5bef896515c1d6fbbdef9976b95c6a23534e4eb1",
+"mojang": false,
+"date": "2011-04-19"
+},
+{
+"id": "b1.4_01",
+"sha1": "0b34fedf13b96829d256d722ebb966c55f893b45",
+"mojang": false,
+"date": "2011-04-05"
+},
+{
+"id": "b1.4-1507",
+"sha1": "b6e923a3438711a9a9c438ee6eb996a6f37950ef",
+"mojang": false,
+"date": "2011-03-31"
+},
+{
+"id": "b1.3-1731",
+"sha1": "5cc2aa79b477761cd229d1c3075a6a3afb2bc3ce",
+"mojang": false,
+"date": "2011-02-22"
+},
+{
+"id": "b1.3-1647",
+"sha1": "f077f402b21dba16c653b54cb4518c0ac4d60de2",
+"mojang": false,
+"date": "2011-02-22"
+},
+{
+"id": "b1.2_01",
+"sha1": "4f2a8d6035dd8bde767b91613cd9ea03c65b465a",
+"mojang": false,
+"date": "2011-01-14"
+},
+{
+"id": "b1.2",
+"sha1": "2385685c0f1369eb2069858681ee6725ea4a4e7e",
+"mojang": false,
+"date": "2011-01-13"
+},
+{
+"id": "b1.1_02",
+"sha1": "cc1bc7e0f46541053d5111e0dddd5c58286f2d5e",
+"mojang": false,
+"date": "2010-12-22"
+},
+{
+"id": "b1.1_01",
+"sha1": "7f320f1b89795924ab1a82234b5b3db8106a2595",
+"mojang": false,
+"date": "2010-12-22"
+},
+{
+"id": "b1.1-1245",
+"sha1": "1d8d308e9a668f9f37e1b887e263fc1ed4953499",
+"mojang": false,
+"date": "2010-12-22"
+},
+{
+"id": "b1.0_01",
+"sha1": "5270b250d8a1c48f170d53b4b3874b01c55ec72c",
+"mojang": false,
+"date": "2010-12-20"
+},
+{
+"id": "b1.0",
+"sha1": "582fa899199e9eb5d739806db4f4f06655edff3a",
+"mojang": false,
+"date": "2010-12-20"
+},
+{
+"id": "a0.2.8",
+"sha1": "4d1a4c2f1513b1c019b8ab1b720b8881caccd0d4",
+"mojang": false,
+"date": "2010-12-03"
+},
+{
+"id": "a0.2.7",
+"sha1": "f4d5a32b582b6f4d43a7d9c06297798be809f034",
+"mojang": false,
+"date": "2010-12-01"
+},
+{
+"id": "a0.2.6_02",
+"sha1": "2939d4998fab5dcef33c27046ee34c53db151bc2",
+"mojang": false,
+"date": "2010-11-30"
+},
+{
+"id": "a0.2.6_01",
+"sha1": "f83f3271ac3e01d197a84ccb6c713a390dbdf8af",
+"mojang": false,
+"date": "2010-11-30"
+},
+{
+"id": "a0.2.6",
+"sha1": "7f69b0f797ad8ced39f0b84af0ed3412dad9233d",
+"mojang": false,
+"date": "2010-11-30"
+},
+{
+"id": "a0.2.5_02",
+"sha1": "6432a0da1ad8ebd0da593ee7a11bc34056d0a1af",
+"mojang": false,
+"date": "2010-11-26"
+},
+{
+"id": "a0.2.5_01",
+"sha1": "5ce1d04d71a573ad0c87578a734879b4ea5d6682",
+"mojang": false,
+"date": "2010-11-25"
+},
+{
+"id": "a0.2.5-1004",
+"sha1": "f75f093fc2fb3ae649d41d1cab92bb86b199a3f6",
+"mojang": false,
+"date": "2010-11-24"
+},
+{
+"id": "a0.2.5-0923",
+"sha1": "bfeffb8caa85bcf23f6bfeb9896c6b9e05dc3b96",
+"mojang": false,
+"date": "2010-11-24"
+},
+{
+"id": "a0.2.4",
+"sha1": "bc5629edf607f166b8e86a5bfbde4dbaef31353d",
+"mojang": false,
+"date": "2010-11-10"
+},
+{
+"id": "a0.2.3",
+"sha1": "2bb3c32eb14f9fb6f98984de04cf9bdbc827d496",
+"mojang": false,
+"date": "2010-11-05"
+},
+{
+"id": "a0.2.2_01",
+"sha1": "729c2798c2781a6f8109d8dfe21cf0cc4ae2d16c",
+"mojang": false,
+"date": "2010-10-30"
+},
+{
+"id": "a0.2.2",
+"sha1": "ca5010656c57b43e13e0dda7226540201be77773",
+"mojang": false,
+"date": "2010-10-30"
+},
+{
+"id": "a0.2.1",
+"sha1": "c6217416ce92eb91d1511392f21f830746937418",
+"mojang": false,
+"date": "2010-09-18"
+},
+{
+"id": "a0.2.0_01",
+"sha1": "7a1482f3e3f4c67f6e245429189c024877008c5a",
+"mojang": false,
+"date": "2010-09-10"
+},
+{
+"id": "a0.2.0",
+"sha1": "1d2db1368dc34062f2ef8ff7af1514ae8828cd74",
+"mojang": false,
+"date": "2010-09-10"
+},
+{
+"id": "a0.1.4",
+"sha1": "140f5e242d156392a3580544282c422f708c3442",
+"mojang": false,
+"date": "2010-08-20"
+},
+{
+"id": "a0.1.3",
+"sha1": "63b25633859a8fee7938b69d7a0df9e942a221fc",
+"mojang": false,
+"date": "2010-08-17"
+},
+{
+"id": "a0.1.2_01",
+"sha1": "f4c4abddd0ed5f9cdcb8621e3981c98bd5f6031e",
+"mojang": false,
+"date": "2010-08-12"
+},
+{
+"id": "a0.1.1-1707",
+"sha1": "0c193ee9e3867716304dea8c535fa70ade905fe9",
+"mojang": false,
+"date": "2010-08-12"
+},
+{
+"id": "a0.1.0",
+"sha1": "5af0acc21962ca0710d2f82923f3f988d728c504",
+"mojang": false,
+"date": "2010-08-04"
+}
+]

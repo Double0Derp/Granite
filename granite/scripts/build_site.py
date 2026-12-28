@@ -59,6 +59,16 @@ for p in vs:
     p['jar'], p['core'] = f'granite-{mc}-{version}.jar', f'granite-core-mc{mc}-{version}.jar'
     missing += [n for n in (p['jar'], p['core']) if n not in sizes]
     p['size'] = f"{sizes.get(p['jar'], 0) / 1048576:.1f} MB"
+# The oldest servers (old/build.py). Only versions in old/tested.json are listed.
+OLD = os.path.join(ROOT, 'old')
+tested = {t['id'] for t in json.load(open(os.path.join(OLD, 'tested.json')))}
+for v in json.load(open(os.path.join(OLD, 'versions.json'))):
+    if v['id'] not in tested:
+        continue
+    p = {'minecraft_version': v['id'], 'java_version': '8', 'jar': f'granite-{v["id"]}-{version}.jar', 'core': f'granite-core-mc{v["id"]}-{version}.jar', 'own': not v['mojang']}
+    missing += [n for n in (p['jar'], p['core']) if n not in sizes]
+    p['size'] = f"{sizes.get(p['jar'], 0) / 1048576:.1f} MB"
+    vs.append(p)
 if 'SHA256SUMS.txt' not in sizes:
     missing.append('SHA256SUMS.txt')
 if missing:
@@ -67,14 +77,32 @@ if missing:
 groups = {}
 for p in vs:
     mc = p['minecraft_version']
-    groups.setdefault('26' if mc.startswith('26') else '.'.join(mc.split('.')[:2]), []).append(p)
+    groups.setdefault('Alpha' if mc[0] == 'a' else 'Beta' if mc[0] == 'b' else 'Release 1.0 to 1.3' if p.get('java_version') == '8'
+                      else 'Minecraft 26' if mc.startswith('26') else 'Minecraft ' + '.'.join(mc.split('.')[:2]), []).append(p)
+
+
+def label(mc):
+    return {'a': 'Alpha ', 'b': 'Beta '}.get(mc[0], '') + mc.lstrip('ab')
+
+
 java = lambda p: f"Java {p['java_version']}" + (' or newer' if p['java_version'] != '25' else '')
-options = ''.join(f'<optgroup label="Minecraft {g}">' + ''.join(
-    f'<option value="{p["minecraft_version"]}" data-jar="{p["jar"]}" data-size="{p["size"]}" data-java="{java(p)}">{p["minecraft_version"]}</option>' for p in ps)
+options = ''.join(f'<optgroup label="{g}">' + ''.join(
+    f'<option value="{p["minecraft_version"]}" data-jar="{p["jar"]}" data-size="{p["size"]}" data-java="{java(p)}"{" data-own" if p.get("own") else ""}>{label(p["minecraft_version"])}</option>' for p in ps)
     + '</optgroup>' for g, ps in groups.items())
-rows = ''.join(f'\n      <tr><th scope="row">{p["minecraft_version"]}</th><td>{java(p).replace(" or newer", "+")}</td>'
-               f'<td><a href="{base}/{p["jar"]}">Server jar</a> <span class="size">{p["size"]}</span></td>'
-               f'<td><a href="{base}/{p["core"]}">Core mod</a></td></tr>' for p in vs) + '\n    '
+
+
+def row(p):
+    return (f'\n      <tr><th scope="row">{label(p["minecraft_version"])}</th><td>{java(p).replace(" or newer", "+")}{", your server.jar" if p.get("own") else ""}</td>'
+            f'<td><a href="{base}/{p["jar"]}">Server jar</a> <span class="size">{p["size"]}</span></td>'
+            f'<td><a href="{base}/{p["core"]}">Core mod</a></td></tr>')
+
+
+rows = ''
+for k, (g, ps) in enumerate(groups.items()):
+    rows += (f'\n  <details{" open" if k == 0 else ""}><summary>{g} <span class="size">{len(ps)} versions</span></summary><div class="scroll"><table class="list">'
+             '<thead><tr><th scope="col">Version</th><th scope="col">Needs</th><th scope="col">Server</th><th scope="col">Mod only</th></tr></thead><tbody>'
+             + ''.join(map(row, ps)) + '\n    </tbody></table></div></details>')
+rows += '\n  '
 pub = json.load(open(os.path.join(ROOT, 'bench', 'published.json'), encoding='utf-8'))
 panels = ''
 for i, (mc, b) in enumerate(pub.items()):

@@ -122,3 +122,6 @@ td.g { font-weight: 700; }
   .list .size { display: none; }
   .compare td::before { content: attr(data-label); display: block; font-size: 13.5px; font-weight: 400; color: var(--ink-2); }
 }
+.versions table { margin-bottom: 16px; }
+.versions summary .size { font-weight: 400; margin-left: 8px; }
+.get > div:last-child { max-width: 46ch; }

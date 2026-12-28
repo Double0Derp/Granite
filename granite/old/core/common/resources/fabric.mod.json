@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"granite","version":"${version}","name":"Granite Core","description":"Built-in server optimizations for the oldest Minecraft servers.","license":"MIT","environment":"*","mixins":["granite.mixins.json"],"depends":{"fabricloader":">=0.19.0"}}
