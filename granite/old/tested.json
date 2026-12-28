@@ -14,5 +14,21 @@
 {
 "id": "1.2.4",
 "join": true
+},
+{
+"id": "1.2.3",
+"join": true
+},
+{
+"id": "1.2.2",
+"join": true
+},
+{
+"id": "1.2.1",
+"join": true
+},
+{
+"id": "1.2",
+"join": true
 }
 ]
