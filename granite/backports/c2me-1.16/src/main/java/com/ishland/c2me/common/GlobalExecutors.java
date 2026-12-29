@@ -23,4 +23,19 @@ public class GlobalExecutors {
         }
     };
 
+
+    /**
+     * Runs tasks on {@link #executor} and reports what they throw. A CompletableFuture task is a ForkJoinTask, so the pool would keep an
+     * error thrown while its followers are started to itself, and those followers would never run.
+     */
+    public static final Executor reporting = r -> executor.execute((Runnable) () -> {
+        try {
+            r.run();
+        } catch (Throwable t) {
+            System.err.println("C2ME task failed");
+            t.printStackTrace();
+            throw t;
+        }
+    });
+
 }

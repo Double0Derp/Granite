@@ -1,6 +1,6 @@
 # Third-party software inside the Granite server jar
 
-Unmodified copies of the following are bundled. Each keeps its own licence.
+The following are bundled. Each keeps its own licence. All are unmodified copies, except the ones marked as Granite's: what changed in those is written down at their source.
 
 | Component | Version | Licence | Source |
 |---|---|---|---|
@@ -9,7 +9,9 @@ Unmodified copies of the following are bundled. Each keeps its own licence.
 | ASM | 9.10.1 | BSD-3-Clause | https://asm.ow2.io |
 | Fabric intermediary names | 1.16.1 | CC0-1.0 | https://github.com/FabricMC/intermediary |
 | Lithium | mc1.16.1-0.5.1 | LGPL-3.0-only | https://github.com/CaffeineMC/lithium-fabric/tree/mc1.16.1-0.5.1 |
+| C2ME (Granite's own build) | 0.2.0+alpha.5.granite.2 | MIT | https://github.com/Double0Derp/Granite/tree/main/granite/backports/c2me-1.16 |
 | Phosphor | mc1.16.1-0.6.0 | LGPL-3.0-only | https://github.com/CaffeineMC/phosphor-fabric/tree/mc1.16.1-v0.6.0 |
+| Krypton (Granite's own build) | 0.1.2+granite.1 | MIT | https://github.com/Double0Derp/Granite/tree/main/granite/backports/krypton-1.16 |
 | LazyDFU | 0.1.2 | MIT | https://github.com/astei/lazydfu |
 
-The mods are shipped as separate, unmodified jars and are extracted to `.granite/mods`. To use your own version of any of them, put it in `mods/`; Granite then skips its built-in copy.
+The mods are shipped as separate jars and are extracted to `.granite/mods`. To use your own version of any of them, put it in `mods/`; Granite then skips its built-in copy.

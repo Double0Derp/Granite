@@ -1,5 +1,6 @@
 package com.ishland.c2me.mixin.fixes.general.threading;
 
+import com.ishland.c2me.common.util.SharedFuture;
 import com.ishland.c2me.common.fixes.general.threading.IChunkTicketManager;
 import com.ishland.c2me.mixin.access.IServerChunkManager;
 import com.ishland.c2me.mixin.access.IThreadedAnvilChunkStorage;
@@ -79,7 +80,7 @@ public abstract class MixinChunkHolder {
             }
 
             if (getTargetStatusForLevel(this.level).isAtLeast(targetStatus)) {
-                CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>> completableFuture2 = chunkStorage.getChunk((ChunkHolder) (Object) this, targetStatus);
+                CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>> completableFuture2 = SharedFuture.of(chunkStorage.getChunk((ChunkHolder) (Object) this, targetStatus));
                 // synchronization: see below
                 synchronized (this) {
                     this.combineSavingFuture(completableFuture2);

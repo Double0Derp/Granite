@@ -23,37 +23,37 @@ public class ASMTransformerMakeVolatile {
     static {
         makeVolatileFields.put(
                 "net/minecraft/class_3353$class_3354", // net/minecraft/structure/MineshaftGenerator$MineshaftCorridor
-                List.of(
+                java.util.Arrays.asList(
                         "field_14414:Z" // hasSpawner:Z
                 )
         );
         makeVolatileFields.put(
                 "net/minecraft/class_3390$class_3402", // net/minecraft/structure/NetherFortressGenerator$BridgePlatform
-                List.of(
+                java.util.Arrays.asList(
                         "field_14498:Z" // hasBlazeSpawner:Z
                 )
         );
         makeVolatileFields.put(
                 "net/minecraft/class_3390$class_3398", // net/minecraft/structure/NetherFortressGenerator$CorridorLeftTurn
-                List.of(
+                java.util.Arrays.asList(
                         "field_14496:Z" // containsChest:Z
                 )
         );
         makeVolatileFields.put(
                 "net/minecraft/class_3390$class_3400", // net/minecraft/structure/NetherFortressGenerator$CorridorRightTurn
-                List.of(
+                java.util.Arrays.asList(
                         "field_14497:Z" // containsChest:Z
                 )
         );
         makeVolatileFields.put(
                 "net/minecraft/class_3390$class_3407", // net/minecraft/structure/NetherFortressGenerator$Start
-                List.of(
+                java.util.Arrays.asList(
                         "field_14506:Lnet/minecraft/class_3390$class_3404;" // lastPiece:Lnet/minecraft/structure/NetherFortressGenerator$PieceData;
                 )
         );
         makeVolatileFields.put(
                 "net/minecraft/class_3366$class_3388", // net/minecraft/structure/OceanMonumentGenerator$PieceSetting
-                List.of(
+                java.util.Arrays.asList(
                         "field_14485:Z", // used:Z
                         "field_14484:Z", // not mapped by yarn
                         "field_14483:I"  // not mapped by yarn
@@ -61,52 +61,52 @@ public class ASMTransformerMakeVolatile {
         );
         makeVolatileFields.put(
                 "net/minecraft/class_3366$class_3374", // net/minecraft/structure/OceanMonumentGenerator$Base
-                List.of(
+                java.util.Arrays.asList(
                         "field_14464:Lnet/minecraft/class_3366$class_3388;", // not mapped by yarn
                         "field_14466:Lnet/minecraft/class_3366$class_3388;"  // not mapped by yarn
                 )
         );
         makeVolatileFields.put(
                 "net/minecraft/class_3470", // net/minecraft/structure/SimpleStructurePiece
-                List.of(
+                java.util.Arrays.asList(
                         "field_15432:Lnet/minecraft/class_2338;" // pos:Lnet/minecraft/util/math/BlockPos;
                 )
         );
         makeVolatileFields.put(
                 "net/minecraft/class_3421$class_3422", // net/minecraft/structure/StrongholdGenerator$ChestCorridor
-                List.of(
+                java.util.Arrays.asList(
                         "field_15268:Z" // chestGenerated:Z
                 )
         );
         makeVolatileFields.put(
                 "net/minecraft/class_3421$class_3428", // net/minecraft/structure/StrongholdGenerator$PortalRoom
-                List.of(
+                java.util.Arrays.asList(
                         "field_15279:Z" // spawnerPlaced:Z
                 )
         );
         makeVolatileFields.put(
                 "net/minecraft/class_3421$class_3434", // net/minecraft/structure/StrongholdGenerator$Start
-                List.of(
+                java.util.Arrays.asList(
                         "field_15284:Lnet/minecraft/class_3421$class_3427;", // lastPiece:Lnet/minecraft/structure/StrongholdGenerator$PieceData;
                         "field_15283:Lnet/minecraft/class_3421$class_3428;"  // portalRoom:Lnet/minecraft/structure/StrongholdGenerator$PortalRoom;
                 )
         );
         makeVolatileFields.put(
                 "net/minecraft/class_3418", // net/minecraft/structure/StructurePieceWithDimensions
-                List.of(
+                java.util.Arrays.asList(
                         "field_15241:I" // hPos:I
                 )
         );
         makeVolatileFields.put(
                 "net/minecraft/class_3447", // net/minecraft/structure/SwampHutGenerator
-                List.of(
+                java.util.Arrays.asList(
                         "field_15322:Z", // hasWitch:Z
                         "field_16445:Z"  // hasCat:Z
                 )
         );
         makeVolatileFields.put(
                 "net/minecraft/class_3471$class_3476", // net/minecraft/structure/WoodlandMansionGenerator$GenerationPiece
-                List.of(
+                java.util.Arrays.asList(
                         "field_15450:Lnet/minecraft/class_2470;", // rotation:Lnet/minecraft/util/BlockRotation;
                         "field_15449:Lnet/minecraft/class_2338;", // position:Lnet/minecraft/util/math/BlockPos;
                         "field_15448:Ljava/lang/String;"          // template:Ljava/lang/String;
@@ -120,7 +120,7 @@ public class ASMTransformerMakeVolatile {
                             .map(fieldName -> {
                                 String[] split = fieldName.split(":");
                                 return mappingResolver.mapFieldName(INTERMEDIARY, entry.getKey().replace('/', '.'), split[0], split[1]) + ":" + remapFieldDescriptor(split[1]);
-                            }).toList();
+                            }).collect(java.util.stream.Collectors.toList());
                     return new KeyValue<>(mappedClassName, mappedFieldNames);
                 }).collect(Collectors.toMap(KeyValue::key, KeyValue::value));
     }
@@ -139,7 +139,7 @@ public class ASMTransformerMakeVolatile {
     static String remapFieldDescriptor(String desc) {
         final Type type = Type.getType(desc);
         if (type.getSort() == Type.ARRAY) { // remap arrays
-            return "[".repeat(type.getDimensions()) + remapFieldDescriptor(type.getElementType().getDescriptor());
+            return desc.substring(0, type.getDimensions()) + remapFieldDescriptor(type.getElementType().getDescriptor());
         }
         if (type.getSort() != Type.OBJECT) { // no need to remap primitives
             return desc;
@@ -167,7 +167,18 @@ public class ASMTransformerMakeVolatile {
         }
     }
 
-    private record KeyValue<K, V>(K key, V value) {
+    private static final class KeyValue<K, V> {
+        private final K key;
+        private final V value;
+
+        KeyValue(K key, V value) {
+            this.key = key;
+            this.value = value;
+        }
+
+        K key() { return key; }
+
+        V value() { return value; }
     }
 
 }

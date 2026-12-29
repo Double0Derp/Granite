@@ -2,11 +2,9 @@ package com.ishland.c2me.common.threading.worldgen;
 
 import com.google.common.base.Preconditions;
 import com.ibm.asyncutil.locks.AsyncLock;
-import com.ibm.asyncutil.locks.AsyncNamedLock;
-import com.ibm.asyncutil.util.StageSupport;
+import com.ishland.c2me.common.util.ChunkLocks;
 import com.ishland.c2me.common.GlobalExecutors;
 import com.ishland.c2me.common.config.C2MEConfig;
-import com.ishland.c2me.common.util.AsyncCombinedLock;
 import com.mojang.datafixers.util.Either;
 import net.minecraft.server.world.ChunkHolder;
 import net.minecraft.util.math.ChunkPos;
@@ -43,20 +41,13 @@ public class ChunkStatusUtils {
         return AS_IS;
     }
 
-    public static <T> CompletableFuture<T> runChunkGenWithLock(ChunkPos target, int radius, AsyncNamedLock<ChunkPos> chunkLock, Supplier<CompletableFuture<T>> action) {
-        if (radius == 0)
-            return StageSupport.tryWith(chunkLock.acquireLock(target), unused -> action.get()).toCompletableFuture().thenCompose(Function.identity());
-
+    public static <T> CompletableFuture<T> runChunkGenWithLock(ChunkPos target, int radius, ChunkLocks chunkLock, Supplier<CompletableFuture<T>> action) {
         ArrayList<ChunkPos> fetchedLocks = new ArrayList<>((2 * radius + 1) * (2 * radius + 1));
         for (int x = target.x - radius; x <= target.x + radius; x++)
             for (int z = target.z - radius; z <= target.z + radius; z++)
                 fetchedLocks.add(new ChunkPos(x, z));
 
-        return new AsyncCombinedLock(chunkLock, new HashSet<>(fetchedLocks)).getFuture().thenCompose(lockToken -> {
-            final CompletableFuture<T> future = action.get();
-            future.thenRun(lockToken::releaseLock);
-            return future;
-        });
+        return chunkLock.with(fetchedLocks, action);
     }
 
     public enum ChunkStatusThreadingType {
@@ -64,7 +55,7 @@ public class ChunkStatusUtils {
         PARALLELIZED() {
             @Override
             public CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>> runTask(AsyncLock lock, Supplier<CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>>> completableFuture) {
-                return CompletableFuture.supplyAsync(completableFuture, GlobalExecutors.executor).thenCompose(Function.identity());
+                return CompletableFuture.supplyAsync(completableFuture, GlobalExecutors.reporting).thenCompose(Function.identity());
             }
         },
         SINGLE_THREADED() {
@@ -77,7 +68,7 @@ public class ChunkStatusUtils {
                     } finally {
                         lockToken.releaseLock();
                     }
-                }, GlobalExecutors.executor);
+                }, GlobalExecutors.reporting);
             }
         },
         AS_IS() {

@@ -30,7 +30,7 @@ public class BiomeCache {
     private final LoadingCache<ChunkPos, BiomeArray> biomeCache = CacheBuilder.newBuilder()
             .softValues()
             .maximumSize(8192)
-            .build(new CacheLoader<>() {
+            .build(new CacheLoader<ChunkPos, BiomeArray>() {
                 @Override
                 public BiomeArray load(ChunkPos key) {
                     return new BiomeArray(registry, key, uncachedBiomeSource);

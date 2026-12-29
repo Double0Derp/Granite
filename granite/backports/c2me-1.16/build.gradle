@@ -1,10 +1,17 @@
 plugins { id 'net.fabricmc.fabric-loom-remap' version '1.20.2' }
-version = '0.2.0+alpha.5.granite.1'
-base { archivesName = 'c2me-fabric-mc1.16.5' }
+version = '0.2.0+alpha.5.granite.2'
+// The chunk system is the same from 1.16 to 1.16.5, so one source serves both groups: -Pmc=1.16.1 builds the one for 1.16 and 1.16.1.
+// Three extras hang on the biome registry that came with 1.16.2 and are left out there.
+def mc = findProperty('mc') ?: '1.16.5'
+def early = mc in ['1.16', '1.16.1']
+def leftOut = early ? ['mixin/failsafe/MixinSinglePoolElement', 'mixin/optimization/worldgen/global_biome_cache/', 'common/optimization/worldgen/global_biome_cache/',
+                       'mixin/optimization/worldgen/vanilla_optimization/the_end_biome_cache/'] : []
+base { archivesName = early ? 'c2me-fabric-mc1.16.1' : 'c2me-fabric-mc1.16.5' }
 repositories { mavenCentral() ; maven { url = 'https://jitpack.io' } }
 loom { serverOnlyMinecraftJar() ; accessWidenerPath = file('src/main/resources/c2me.accesswidener') }
 dependencies {
-    minecraft 'com.mojang:minecraft:1.16.5'
+    minecraft "com.mojang:minecraft:$mc"
+    // these names are tied to numbers that stay the same between versions, so they fit 1.16 and 1.16.1 as well
     mappings 'net.fabricmc:yarn:1.16.5+build.10:v2'
     modImplementation 'net.fabricmc:fabric-loader:0.20.1'
     for (lib in ['com.ibm.async:asyncutil:0.1.0', 'com.electronwill.night-config:toml:3.6.4', 'com.electronwill.night-config:core:3.6.4', 'org.threadly:threadly:6.6']) {
@@ -12,6 +19,11 @@ dependencies {
         include lib
     }
 }
-processResources { inputs.property 'version', project.version ; filesMatching('fabric.mod.json') { expand version: project.version } }
+sourceSets.main.java.exclude { f -> leftOut.any { f.path.startsWith('com/ishland/c2me/' + it) } }
+processResources {
+    inputs.property 'version', project.version ; inputs.property 'mc', mc
+    filesMatching('fabric.mod.json') { expand version: project.version, minecraft: early ? '>=1.16- <=1.16.1' : '>=1.16.2 <=1.16.5' }
+    filesMatching('c2me.mixins.json') { filter { line -> leftOut.any { line.contains('"' + (it - 'mixin/').replace('/', '.')) } ? '' : line } }
+}
 java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
-tasks.withType(JavaCompile).configureEach { it.options.release = 17 ; it.options.encoding = 'UTF-8' }
+tasks.withType(JavaCompile).configureEach { it.options.release = 8 ; it.options.encoding = 'UTF-8' }

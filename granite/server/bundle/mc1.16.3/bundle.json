@@ -48,14 +48,19 @@
    "sha512": "bb2dd085a6c5fcf86ba9a63d680fb5144a5788efe9c00a9417d978722dbb84163e47bb545c310869647924dad89bcfe2bbe04cd64476b304eada914083e5c094"
   },
   {
-   "file": "c2me-fabric-mc1.16.5-0.2.0+alpha.5.granite.1.jar",
-   "path": "backports/c2me-fabric-mc1.16.5-0.2.0+alpha.5.granite.1.jar",
-   "sha512": "7ce893231f786fd59ec300f8e76c2541a66ca7e297f45305c126f41ec7e219e66bab080c19846ce34fedc1789532d2600eab070cec6f6390daca33fbd2d6e8ad"
+   "file": "c2me-fabric-mc1.16.5-0.2.0+alpha.5.granite.2.jar",
+   "path": "backports/c2me-fabric-mc1.16.5-0.2.0+alpha.5.granite.2.jar",
+   "sha512": "cb3418d246731a6e0eac5a4d745ee5ff822b66bd29cc016723785c1a7af6551c9a75264d527c6c93d36202caf098479d9f0896d265b84579e4f0a0f45271b1dd"
   },
   {
    "file": "phosphor-fabric-mc1.16.2-0.8.0.jar",
    "url": "https://cdn.modrinth.com/data/hEOCdOgW/versions/mc1.16.2-0.8.0/phosphor-fabric-mc1.16.2-0.8.0.jar",
    "sha512": "8924a070abc3183c602da482250dd1d4137db06c7ae2bce8154cb4d82657ced44b1df5f4da402a279383f7731c1c9687a8c616716d8e15cf89f77541c69a36ef"
+  },
+  {
+   "file": "krypton-mc1.16-0.1.2+granite.1.jar",
+   "path": "backports/krypton-mc1.16-0.1.2+granite.1.jar",
+   "sha512": "61d2b6018cba2dd4a1a56fe1472cb797c7e01ca1e94493d0820180d80a46c9bf02f9fa0a15ced6d734061e54b0fc6cee16fd2705795bf1631db9726febbcda05"
   },
   {
    "file": "lazydfu-0.1.2.jar",

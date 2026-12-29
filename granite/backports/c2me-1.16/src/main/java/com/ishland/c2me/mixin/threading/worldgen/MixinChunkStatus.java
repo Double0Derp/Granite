@@ -86,13 +86,10 @@ public abstract class MixinChunkStatus implements IChunkStatus {
         } else {
             int lockRadius = C2MEConfig.threadedWorldGenConfig.reduceLockRadius && this.reducedTaskRadius != -1 ? this.reducedTaskRadius : this.taskMargin;
             //noinspection ConstantConditions
-            final CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>> future = ChunkStatusUtils.runChunkGenWithLock(targetChunk.getPos(), lockRadius, ((IWorldGenLockable) world).getWorldGenChunkLock(), () ->
-                    ChunkStatusUtils.getThreadingType((ChunkStatus) (Object) this).runTask(((IWorldGenLockable) world).getWorldGenSingleThreadedLock(), generationTask));
-            future.exceptionally(throwable -> {
-                throwable.printStackTrace();
-                return null;
+            return ChunkStatusUtils.runChunkGenWithLock(targetChunk.getPos(), lockRadius, ((IWorldGenLockable) world).getWorldGenChunkLock(), () ->
+                    ChunkStatusUtils.getThreadingType((ChunkStatus) (Object) this).runTask(((IWorldGenLockable) world).getWorldGenSingleThreadedLock(), generationTask)).whenComplete((chunk, throwable) -> { // one follower only, see SharedFuture
+                if (throwable != null) throwable.printStackTrace();
             });
-            return future;
         }
     }
 

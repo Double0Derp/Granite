@@ -1,7 +1,7 @@
 package com.ishland.c2me.mixin.threading.worldgen;
 
 import com.ibm.asyncutil.locks.AsyncLock;
-import com.ibm.asyncutil.locks.AsyncNamedLock;
+import com.ishland.c2me.common.util.ChunkLocks;
 import com.ishland.c2me.common.threading.worldgen.IWorldGenLockable;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.ChunkPos;
@@ -14,12 +14,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class MixinServerWorld implements IWorldGenLockable {
 
     private volatile AsyncLock worldGenSingleThreadedLock = null;
-    private volatile AsyncNamedLock<ChunkPos> worldGenChunkLock = null;
+    private volatile ChunkLocks worldGenChunkLock = null;
 
     @Inject(method = "<init>", at = @At("RETURN"))
     private void initWorldGenSingleThreadedLock(CallbackInfo ci) {
         worldGenSingleThreadedLock = AsyncLock.createFair();
-        worldGenChunkLock = AsyncNamedLock.createFair();
+        worldGenChunkLock = new ChunkLocks();
     }
 
     @Override
@@ -28,7 +28,7 @@ public class MixinServerWorld implements IWorldGenLockable {
     }
 
     @Override
-    public AsyncNamedLock<ChunkPos> getWorldGenChunkLock() {
+    public ChunkLocks getWorldGenChunkLock() {
         return worldGenChunkLock;
     }
 }

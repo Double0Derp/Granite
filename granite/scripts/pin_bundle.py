@@ -32,9 +32,12 @@ NAMES = {'c2me-fabric': 'C2ME', 'vmp-fabric': 'VMP', 'ferrite-core': 'FerriteCor
 
 # Mods that aren't on Modrinth for the versions that use them: name, version, licence, source.
 OTHER = {
+    'c2me-fabric-mc1.16.5-0.2.0+alpha.5.granite.2.jar': ("C2ME (Granite's own build)", '0.2.0+alpha.5.granite.2', 'MIT', 'https://github.com/Double0Derp/Granite/tree/main/granite/backports/c2me-1.16'),
+    'c2me-fabric-mc1.16.1-0.2.0+alpha.5.granite.2.jar': ("C2ME (Granite's own build)", '0.2.0+alpha.5.granite.2', 'MIT', 'https://github.com/Double0Derp/Granite/tree/main/granite/backports/c2me-1.16'),
+    'krypton-mc1.16-0.1.2+granite.1.jar': ("Krypton (Granite's own build)", '0.1.2+granite.1', 'MIT', 'https://github.com/Double0Derp/Granite/tree/main/granite/backports/krypton-1.16'),
+    'lithium-fabric-mc1.16-0.5.1+granite.1.jar': ("Lithium (allowed on 1.16 by Granite)", 'mc1.16-0.5.1+granite.1', 'LGPL-3.0-only', 'https://github.com/Double0Derp/Granite/tree/main/granite/backports'),
     'lithium-fabric-mc1.16.1-0.5.1.jar': ('Lithium', 'mc1.16.1-0.5.1', 'LGPL-3.0-only', 'https://github.com/CaffeineMC/lithium-fabric/tree/mc1.16.1-0.5.1'),
     'phosphor-fabric-mc1.16.1-0.6.0+build.7.jar': ('Phosphor', 'mc1.16.1-0.6.0', 'LGPL-3.0-only', 'https://github.com/CaffeineMC/phosphor-fabric/tree/mc1.16.1-v0.6.0'),
-    'c2me-fabric-mc1.16.5-0.2.0+alpha.5.granite.1.jar': ("C2ME (Granite's own build)", '0.2.0+alpha.5.granite.1', 'MIT', 'https://github.com/Double0Derp/Granite/tree/main/granite/backports/c2me-1.16'),
 }
 
 
@@ -110,10 +113,11 @@ def pin(mc):
     json.dump({'libs': libs, 'mods': mods}, open(os.path.join(out, 'bundle.json'), 'w'), indent=1)
     with open(os.path.join(out, 'THIRD-PARTY.md'), 'w') as t:
         t.write('# Third-party software inside the Granite server jar\n\n'
-                'Unmodified copies of the following are bundled. Each keeps its own licence.\n\n'
+                'The following are bundled. Each keeps its own licence. All are unmodified copies, except the ones '
+                'marked as Granite\'s: what changed in those is written down at their source.\n\n'
                 '| Component | Version | Licence | Source |\n|---|---|---|---|\n'
                 + ''.join(f'| {n} | {ver} | {lic} | {s} |\n' for n, ver, lic, s in rows)
-                + '\nThe mods are shipped as separate, unmodified jars and are extracted to `.granite/mods`. To use your '
+                + '\nThe mods are shipped as separate jars and are extracted to `.granite/mods`. To use your '
                   'own version of any of them, put it in `mods/`; Granite then skips its built-in copy.\n')
 
 

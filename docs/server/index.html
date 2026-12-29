@@ -46,11 +46,11 @@
     <li>Remove <code>fabric-server-launch.jar</code>, or on a hosting panel, change the server jar's name to Granite's.</li>
     <li>Start the server. The first start downloads Mojang's <code>server.jar</code> and checks it against Mojang's published hash.</li>
   </ol>
-  <p>Minecraft 26.1 to 26.4.1 need Java 25. 1.20.5 to 1.21.11 need Java 21 or newer, 1.20 to 1.20.4 need Java 17 or newer, and 1.16.5 and older run on Java 8 or newer. For 1.16.2 to 1.16.5, use Java 17 or newer if you can: the mod that loads chunks on several threads needs it. If your Java is too old, Granite says so and stops.</p>
+  <p>Minecraft 26.1 to 26.4.1 need Java 25. 1.20.5 to 1.21.11 need Java 21 or newer, 1.20 to 1.20.4 need Java 17 or newer, and 1.16.5 and older run on Java 8 or newer. If your Java is too old, Granite says so and stops.</p>
 
   <h2 id="v116">1.16 to 1.16.5</h2>
-  <p>1.16.2 to 1.16.5 contain C2ME, Lithium, Phosphor and LazyDFU. C2ME was never released for 1.16, so Granite carries its own finished port of the author's unreleased branch. 1.16.4 and 1.16.5 also have Krypton, which stops players from joining on 1.16.2 and 1.16.3, and 1.16.5 has FerriteCore.</p>
-  <p>1.16.1 contains Lithium, Phosphor and LazyDFU, and 1.16 only Phosphor and LazyDFU. No C2ME exists for these two, so expect smaller gains. 1.16.5 is the best choice if you're free to pick.</p>
+  <p>All six contain C2ME, Lithium, Phosphor, Krypton and LazyDFU, and they run in full on Java 8. 1.16.5 also has FerriteCore, which saves memory.</p>
+  <p>C2ME was never released for 1.16. Granite carries its own port, finished from the author's unreleased branch and extended to Java 8, 1.16 and 1.16.1. Krypton's release stops players from joining on 1.16.3 and older, so those versions carry a port of it that doesn't.</p>
 
   <h2 id="v112">1.12 to 1.12.2</h2>
   <p>These contain Phosphor Legacy for faster lighting, rebuilt for Ornithe, and Granite's own code, which prepares terrain and reads saved chunks on other processor cores. While a player explored new land on 1.12.2, the server's main thread had about a quarter to a third less work. Startup takes about as long as before. Mods need to be made for Ornithe, not for Forge or Legacy Fabric.</p>

@@ -29,7 +29,7 @@ public class ConfigUtils {
         Preconditions.checkArgument(!key.isEmpty());
         Preconditions.checkNotNull(deff);
         Preconditions.checkNotNull(incompatibleMods);
-        final Set<ModContainer> foundIncompatibleMods = IGNORE_INCOMPATIBILITY ? Collections.emptySet() : incompatibleMods.stream().flatMap(modId -> FabricLoader.getInstance().getModContainer(modId).stream()).collect(Collectors.toSet());
+        final Set<ModContainer> foundIncompatibleMods = IGNORE_INCOMPATIBILITY ? Collections.<ModContainer>emptySet() : incompatibleMods.stream().map(modId -> FabricLoader.getInstance().getModContainer(modId).orElse(null)).filter(java.util.Objects::nonNull).collect(Collectors.toSet());
         Supplier<T> def = Suppliers.memoize(deff::get);
         if (!foundIncompatibleMods.isEmpty()) {
             comment = comment + " \n INCOMPATIBILITY: Set to " + incompatibleDefault + " forcefully by: " + String.join(", ", foundIncompatibleMods.stream().map(modContainer -> modContainer.getMetadata().getId()).collect(Collectors.toSet()));

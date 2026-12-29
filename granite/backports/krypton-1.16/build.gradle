@@ -1,0 +1,26 @@
+plugins { id 'net.fabricmc.fabric-loom-remap' version '1.20.2' }
+version = '0.1.2+granite.1'
+base { archivesName = 'krypton-mc1.16' }
+def mc = findProperty('mc') ?: '1.16.3', yarn = findProperty('yarn') ?: '1.16.3+build.47'
+repositories { mavenCentral() }
+loom { serverOnlyMinecraftJar() ; accessWidenerPath = file('src/main/resources/krypton.accesswidener') }
+// Velocity's native code, as it is in the released Krypton 0.1.2 (scripts/fetch_bundle.py --mc 1.16.5 downloads that)
+def released = files('../../server/bundle/mc1.16.5/mods/krypton-0.1.2.jar')
+def velocity = tasks.register('velocityNative', Jar) {
+    archiveBaseName = 'velocity-native'
+    destinationDirectory = layout.buildDirectory.dir('velocity')
+    from(zipTree(released.singleFile)) { include 'com/velocitypowered/**', 'linux_*/**' }
+}
+dependencies {
+    minecraft "com.mojang:minecraft:$mc"
+    mappings "net.fabricmc:yarn:$yarn:v2"
+    modImplementation 'net.fabricmc:fabric-loader:0.20.1'
+    implementation files(velocity)
+}
+jar {
+    from(zipTree(velocity.flatMap { it.archiveFile }))
+    from('LICENSE') { rename { 'LICENSE_krypton' } }
+}
+processResources { inputs.property 'version', project.version ; filesMatching('fabric.mod.json') { expand version: project.version } }
+java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
+tasks.withType(JavaCompile).configureEach { it.options.release = 8 ; it.options.encoding = 'UTF-8' }

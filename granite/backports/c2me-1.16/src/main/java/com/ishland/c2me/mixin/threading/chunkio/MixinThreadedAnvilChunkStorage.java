@@ -1,6 +1,6 @@
 package com.ishland.c2me.mixin.threading.chunkio;
 
-import com.ibm.asyncutil.locks.AsyncNamedLock;
+import com.ishland.c2me.common.util.ChunkLocks;
 import com.ishland.c2me.common.GlobalExecutors;
 import com.ishland.c2me.common.threading.chunkio.AsyncSerializationManager;
 import com.ishland.c2me.common.threading.chunkio.ChunkIoMainThreadTaskUtils;
@@ -41,6 +41,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.Collections;
 import java.util.function.Supplier;
 
 @Mixin(ThreadedAnvilChunkStorage.class)
@@ -83,11 +84,11 @@ public abstract class MixinThreadedAnvilChunkStorage extends VersionedChunkStora
     @Shadow
     protected abstract boolean method_27055(ChunkPos chunkPos);
 
-    private AsyncNamedLock<ChunkPos> chunkLock = AsyncNamedLock.createFair();
+    private ChunkLocks chunkLock = new ChunkLocks();
 
     @Inject(method = "<init>", at = @At("RETURN"))
     private void onInit(CallbackInfo info) {
-        chunkLock = AsyncNamedLock.createFair();
+        chunkLock = new ChunkLocks();
     }
 
     private Set<ChunkPos> scheduledChunks = new HashSet<>();
@@ -106,7 +107,7 @@ public abstract class MixinThreadedAnvilChunkStorage extends VersionedChunkStora
 
         final CompletableFuture<NbtCompound> poiData = ((IAsyncChunkStorage) this.pointOfInterestStorage.worker).getNbtAtAsync(pos);
 
-        final CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>> future = getUpdatedChunkNbtAtAsync(pos).thenApplyAsync(compoundTag -> {
+        return getUpdatedChunkNbtAtAsync(pos).thenApplyAsync(compoundTag -> {
             if (compoundTag != null) {
                 try {
                     if (compoundTag.contains("Level", 10) && compoundTag.getCompound("Level").contains("Status", 8)) {
@@ -126,7 +127,7 @@ public abstract class MixinThreadedAnvilChunkStorage extends VersionedChunkStora
                 }
             }
             return null;
-        }, GlobalExecutors.executor).thenCombine(poiData, (protoChunk, tag) -> protoChunk).thenApplyAsync(protoChunk -> {
+        }, GlobalExecutors.executor).thenCombine(poiData, (protoChunk, tag) -> protoChunk).<Either<Chunk, ChunkHolder.Unloaded>>thenApplyAsync(protoChunk -> {
             ((ISerializingRegionBasedStorage) this.pointOfInterestStorage).update(pos, poiData.join());
             ChunkIoMainThreadTaskUtils.drainQueue();
             if (protoChunk != null) {
@@ -136,13 +137,11 @@ public abstract class MixinThreadedAnvilChunkStorage extends VersionedChunkStora
                 this.method_27054(pos);
                 return Either.left(new ProtoChunk(pos, UpgradeData.NO_UPGRADE_DATA));
             }
-        }, this.mainThreadExecutor);
-        future.exceptionally(throwable -> null).thenRun(() -> {
+        }, this.mainThreadExecutor).whenComplete((chunk, throwable) -> { // one follower only, see SharedFuture
             synchronized (scheduledChunks) {
                 scheduledChunks.remove(pos);
             }
         });
-        return future;
 
         // [VanillaCopy] - for reference
         /*
@@ -179,12 +178,12 @@ public abstract class MixinThreadedAnvilChunkStorage extends VersionedChunkStora
     }
 
     private CompletableFuture<NbtCompound> getUpdatedChunkNbtAtAsync(ChunkPos pos) {
-        return chunkLock.acquireLock(pos).toCompletableFuture().thenCompose(lockToken -> ((IAsyncChunkStorage) this.worker).getNbtAtAsync(pos).thenApply(compoundTag -> {
+        return chunkLock.acquire(Collections.singleton(pos)).thenCompose(lockToken -> ((IAsyncChunkStorage) this.worker).getNbtAtAsync(pos).thenApply(compoundTag -> {
             if (compoundTag != null)
                 return this.updateChunkNbt(this.world.getRegistryKey(), this.persistentStateManagerFactory, compoundTag);
             else return null;
         }).handle((tag, throwable) -> {
-            lockToken.releaseLock();
+            lockToken.run();
             if (throwable != null)
                 SneakyThrow.sneaky(throwable);
             return tag;
@@ -222,7 +221,7 @@ public abstract class MixinThreadedAnvilChunkStorage extends VersionedChunkStora
                 if (saveFutures == null) saveFutures = new ConcurrentLinkedQueue<>();
                 AsyncSerializationManager.Scope scope = new AsyncSerializationManager.Scope(chunk, world);
 
-                saveFutures.add(chunkLock.acquireLock(chunk.getPos()).toCompletableFuture().thenCompose(lockToken ->
+                saveFutures.add(chunkLock.acquire(Collections.singleton(chunk.getPos())).thenCompose(lockToken ->
                         CompletableFuture.supplyAsync(() -> {
                                     scope.open();
                                     AsyncSerializationManager.push(scope);
@@ -234,7 +233,7 @@ public abstract class MixinThreadedAnvilChunkStorage extends VersionedChunkStora
                                 }, GlobalExecutors.executor)
                                 .thenAccept(compoundTag -> this.setNbt(chunkPos, compoundTag))
                                 .handle((unused, throwable) -> {
-                                    lockToken.releaseLock();
+                                    lockToken.run();
                                     if (throwable != null)
                                         LOGGER.error("Failed to save chunk {},{}", chunkPos.x, chunkPos.z, throwable);
                                     return unused;
