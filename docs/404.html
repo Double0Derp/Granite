@@ -28,5 +28,10 @@
   </div>
   <img src="/img/block-640.webp" width="640" height="640" alt="">
 </main>
+<script>
+// Downloads used to carry Granite's own version in their name: granite-b1.7.3-0.4.3-beta.jar is now granite-beta-1.7.3.jar
+const old = location.pathname.match(/^\/downloads\/granite-(core-mc)?([ab]?)([\w.-]+?)-0\.4\.\d+-beta\.jar$/);
+if (old) location.replace(`/downloads/granite-${old[1] ? 'core-' : ''}${{ a: 'alpha-', b: 'beta-' }[old[2]] || ''}${old[3]}.jar`);
+</script>
 </body>
 </html>

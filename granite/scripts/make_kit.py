@@ -159,7 +159,7 @@ and the most memory the server held.
 
 Known limits
 ------------
-- Beta. Keep backups.
+- Keep backups.
 - Minecraft {a.mc} only. Granite builds for other versions are separate downloads.
 - Granite starts more slowly than vanilla, because Fabric applies its changes while the server starts.
 - Stopping a server with many entities can take several seconds.

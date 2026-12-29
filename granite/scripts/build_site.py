@@ -26,27 +26,37 @@ def fill(path, parts):
 
 
 version = props(os.path.join(ROOT, 'gradle.properties'))['mod_version']
+
+
+def edition(mc):
+    """The name people know the version by: 1.16.3, beta-1.7.3, alpha-1.2.6. Downloads are called after it."""
+    return {'a': 'alpha-', 'b': 'beta-'}.get(mc[0], '') + mc.lstrip('ab')
+
+
+def add(p, server, core):
+    p['jar'], p['core'] = f"granite-{edition(p['minecraft_version'])}.jar", f"granite-core-{edition(p['minecraft_version'])}.jar"
+    shutil.copy(server, os.path.join(OUT, p['jar']))
+    shutil.copy(core, os.path.join(OUT, p['core']))
+    p['size'] = f"{os.path.getsize(os.path.join(OUT, p['jar'])) / 1048576:.1f} MB"
+
+
 vs = [props(f) for f in glob.glob(os.path.join(ROOT, 'versions', '*.properties'))]
 vs.sort(key=lambda p: [int(x) for x in p['minecraft_version'].split('.')], reverse=True)
 shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
 for p in vs:
     mc = p['minecraft_version']
-    p['jar'], p['core'] = f'granite-{mc}-{version}.jar', f'granite-core-mc{mc}-{version}.jar'
-    shutil.copy(os.path.join(ROOT, 'server', 'build', f'mc{mc}', 'libs', p['jar']), OUT)
-    shutil.copy(os.path.join(ROOT, 'core', 'build', f'mc{mc}', 'libs', p['core']), OUT)
-    p['size'] = f"{os.path.getsize(os.path.join(OUT, p['jar'])) / 1048576:.1f} MB"
+    add(p, os.path.join(ROOT, 'server', 'build', f'mc{mc}', 'libs', f'granite-{mc}-{version}.jar'),
+        os.path.join(ROOT, 'core', 'build', f'mc{mc}', 'libs', f'granite-core-mc{mc}-{version}.jar'))
 # The oldest servers (old/build.py). Only versions in old/tested.json are listed.
 OLD = os.path.join(ROOT, 'old')
 old = []
 tested = {t['id'] for t in json.load(open(os.path.join(OLD, 'tested.json')))}
 for v in json.load(open(os.path.join(OLD, 'versions.json'))):
     d = os.path.join(OLD, 'build', v['id'])
-    p = {'minecraft_version': v['id'], 'java_version': '8', 'jar': f'granite-{v["id"]}-{version}.jar', 'core': f'granite-core-mc{v["id"]}-{version}.jar', 'own': not v['mojang']}
+    p = {'minecraft_version': v['id'], 'java_version': '8', 'own': not v['mojang']}
     if v['id'] not in tested:
         continue
-    for f in (p['jar'], p['core']):
-        shutil.copy(os.path.join(d, f), OUT)
-    p['size'] = f"{os.path.getsize(os.path.join(OUT, p['jar'])) / 1048576:.1f} MB"
+    add(p, os.path.join(d, f'granite-{v["id"]}-{version}.jar'), os.path.join(d, f'granite-core-mc{v["id"]}-{version}.jar'))
     old.append(p)
 vs += old
 with open(os.path.join(OUT, 'SHA256SUMS.txt'), 'w') as f:
@@ -57,7 +67,7 @@ with open(os.path.join(OUT, 'SHA256SUMS.txt'), 'w') as f:
 groups = {}
 for p in vs:
     mc = p['minecraft_version']
-    groups.setdefault('Alpha' if mc[0] == 'a' else 'Beta' if mc[0] == 'b' else 'Release 1.0 to 1.3' if re.match(r'1\.[0-3](\.|$)', mc)
+    groups.setdefault('Minecraft Alpha' if mc[0] == 'a' else 'Minecraft Beta' if mc[0] == 'b' else 'Minecraft 1.0 to 1.3' if re.match(r'1\.[0-3](\.|$)', mc)
                       else 'Minecraft 26' if mc.startswith('26') else 'Minecraft ' + '.'.join(mc.split('.')[:2]), []).append(p)
 def label(mc):
     return {'a': 'Alpha ', 'b': 'Beta '}.get(mc[0], '') + mc.lstrip('ab')
@@ -67,7 +77,7 @@ options = ''.join(f'<optgroup label="{g}">' + ''.join(
     + '</optgroup>' for g, ps in groups.items())
 def row(p):
     return (f'\n      <tr><th scope="row">{label(p["minecraft_version"])}</th><td>{java(p).replace(" or newer", "+")}{", your server.jar" if p.get("own") else ""}</td>'
-            f'<td><a href="/downloads/{p["jar"]}" download>Server jar</a> <span class="size">{p["size"]}</span></td>'
+            f'<td><a href="/downloads/{p["jar"]}" download>{p["jar"]}</a> <span class="size">{p["size"]}</span></td>'
             f'<td><a href="/downloads/{p["core"]}" download>Core mod</a></td></tr>')
 
 
@@ -91,6 +101,7 @@ for i, (mc, b) in enumerate(pub.items()):
 first = vs[0]
 fill(os.path.join(DOCS, 'index.html'), {
     'options': options, 'rows': rows, 'panels': panels + '\n  ',
-    'first': f'<a class="btn" id="dl" href="/downloads/{first["jar"]}" download>Download for {first["minecraft_version"]}</a>\n        <p class="fine" id="dl-info">{first["size"]}. Needs {java(first)}.</p>',
+    'first': f'<a class="btn" id="dl" href="/downloads/{first["jar"]}" download>Download Granite {first["minecraft_version"]}</a>\n        <p class="fine" id="dl-info">{first["size"]}. Needs {java(first)}.</p>',
+    'build': version,
     'cmd': f'<code id="cmd">java -Xms4G -Xmx4G -jar {first["jar"]} nogui</code>'})
 print(len(vs), 'versions,', round(sum(os.path.getsize(os.path.join(OUT, f)) for f in os.listdir(OUT)) / 1e6), 'MB')
