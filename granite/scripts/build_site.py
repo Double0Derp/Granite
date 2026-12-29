@@ -2,7 +2,7 @@
 """Points the site's downloads at a GitHub release and fills in the measured numbers.
 
   python3 scripts/build_site.py                      run from granite/ once the release for this version is published
-  python3 scripts/build_site.py --tag v0.4.3-beta    a release other than v<mod_version>
+  python3 scripts/build_site.py --tag v0.4.2         a release other than v<mod_version>
   python3 scripts/build_site.py --sizes-from DIR     read file sizes from a folder of jars instead of the release,
                                                      to prepare the site before the release is published
 
@@ -40,6 +40,12 @@ def release_sizes(tag):
 
 
 version = props(os.path.join(ROOT, 'gradle.properties'))['mod_version']
+
+
+def edition(mc):
+    """The name people know the version by: 1.16.3, beta-1.7.3, alpha-1.2.6. Downloads are called after it."""
+    return {'a': 'alpha-', 'b': 'beta-'}.get(mc[0], '') + mc.lstrip('ab')
+
 ap = argparse.ArgumentParser()
 ap.add_argument('--tag', default=f'v{version}')
 ap.add_argument('--sizes-from', metavar='DIR')
@@ -56,7 +62,7 @@ vs.sort(key=lambda p: [int(x) for x in p['minecraft_version'].split('.')], rever
 missing = []
 for p in vs:
     mc = p['minecraft_version']
-    p['jar'], p['core'] = f'granite-{mc}-{version}.jar', f'granite-core-mc{mc}-{version}.jar'
+    p['jar'], p['core'] = f'granite-{edition(mc)}.jar', f'granite-core-{edition(mc)}.jar'
     missing += [n for n in (p['jar'], p['core']) if n not in sizes]
     p['size'] = f"{sizes.get(p['jar'], 0) / 1048576:.1f} MB"
 # The oldest servers (old/build.py). Only versions in old/tested.json are listed.
@@ -65,7 +71,7 @@ tested = {t['id'] for t in json.load(open(os.path.join(OLD, 'tested.json')))}
 for v in json.load(open(os.path.join(OLD, 'versions.json'))):
     if v['id'] not in tested:
         continue
-    p = {'minecraft_version': v['id'], 'java_version': '8', 'jar': f'granite-{v["id"]}-{version}.jar', 'core': f'granite-core-mc{v["id"]}-{version}.jar', 'own': not v['mojang']}
+    p = {'minecraft_version': v['id'], 'java_version': '8', 'jar': f'granite-{edition(v["id"])}.jar', 'core': f'granite-core-{edition(v["id"])}.jar', 'own': not v['mojang']}
     missing += [n for n in (p['jar'], p['core']) if n not in sizes]
     p['size'] = f"{sizes.get(p['jar'], 0) / 1048576:.1f} MB"
     vs.append(p)
@@ -77,7 +83,7 @@ if missing:
 groups = {}
 for p in vs:
     mc = p['minecraft_version']
-    groups.setdefault('Alpha' if mc[0] == 'a' else 'Beta' if mc[0] == 'b' else 'Release 1.0 to 1.3' if re.match(r'1\.[0-3](\.|$)', mc)
+    groups.setdefault('Minecraft Alpha' if mc[0] == 'a' else 'Minecraft Beta' if mc[0] == 'b' else 'Minecraft 1.0 to 1.3' if re.match(r'1\.[0-3](\.|$)', mc)
                       else 'Minecraft 26' if mc.startswith('26') else 'Minecraft ' + '.'.join(mc.split('.')[:2]), []).append(p)
 
 
@@ -91,7 +97,7 @@ options = ''.join(f'<optgroup label="{g}">' + ''.join(
 
 def row(p):
     return (f'\n      <tr><th scope="row">{label(p["minecraft_version"])}</th><td>{java(p).replace(" or newer", "+")}{", your server.jar" if p.get("own") else ""}</td>'
-            f'<td><a href="{base}/{p["jar"]}">Server jar</a> <span class="size">{p["size"]}</span></td>'
+            f'<td><a href="{base}/{p["jar"]}">{p["jar"]}</a> <span class="size">{p["size"]}</span></td>'
             f'<td><a href="{base}/{p["core"]}">Core mod</a></td></tr>')
 
 
@@ -116,7 +122,8 @@ first = vs[0]
 fill(os.path.join(DOCS, 'index.html'), {
     'release': f'<meta name="granite-release" content="{base}">',
     'options': options, 'rows': rows, 'panels': panels + '\n  ',
-    'first': f'<a class="btn" id="dl" href="{base}/{first["jar"]}">Download for {first["minecraft_version"]}</a>\n        <p class="fine" id="dl-info">{first["size"]}. Needs {java(first)}.</p>',
+    'first': f'<a class="btn" id="dl" href="{base}/{first["jar"]}">Download Granite {first["minecraft_version"]}</a>\n        <p class="fine" id="dl-info">{first["size"]}. Needs {java(first)}.</p>',
+    'build': version,
     'cmd': f'<code id="cmd">java -Xms4G -Xmx4G -jar {first["jar"]} nogui</code>',
     'sums': f'<a href="{base}/SHA256SUMS.txt">Checksums</a>'})
 print(len(vs), 'versions, linked to', base)

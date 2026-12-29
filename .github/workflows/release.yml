@@ -105,10 +105,19 @@ jobs:
       - name: Collect files
         run: |
           mkdir -p out release
-          if [ -d prebuilt/docs/downloads ]; then cp prebuilt/docs/downloads/*.jar release/; fi
           find out -path 'out/jars-*' -name '*.jar' ! -path '*launcher-mods*' -exec cp {} release/ \;
           find out -path 'out/launcher-*' -type f -exec cp {} release/ \;
-          cd release && for f in *\ *; do [ -e "$f" ] && mv "$f" "$(echo "$f" | tr ' ' '-')"; done
+          cd release
+          for f in *\ *; do [ -e "$f" ] && mv "$f" "$(echo "$f" | tr ' ' '-')"; done
+          # Built jars carry Granite's version (granite-1.21.1-0.4.3.jar); downloads are named after the Minecraft
+          # version only (granite-1.21.1.jar, granite-core-1.21.1.jar), as on the website
+          for f in granite-*.jar; do
+            [ -e "$f" ] || continue
+            n=$(echo "$f" | sed -E 's/^granite-core-mc/granite-core-/; s/-[0-9]+\.[0-9]+\.[0-9]+(-[a-z]+)?\.jar$/.jar/')
+            [ "$n" = "$f" ] || mv "$f" "$n"
+          done
+          # prebuilt jars already have the website's names
+          if [ -d ../prebuilt/docs/downloads ]; then cp ../prebuilt/docs/downloads/*.jar .; fi
           sha256sum * > SHA256SUMS.txt
       - name: Publish release
         env:
