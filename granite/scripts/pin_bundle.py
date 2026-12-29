@@ -7,6 +7,7 @@ address and hash) and THIRD-PARTY.md.
 Read from versions/<version>.properties:
   mods          Modrinth slugs, comma separated. The newest build for that Minecraft version is pinned; add
                 @<version number> to choose one yourself (also needed when a mod doesn't list the version).
+                An https:// address or a file in backports/ works too; describe it in OTHER below.
   intermediary  fabric, legacyfabric or ornithe: whose runtime names this version uses. Empty for 26.1 and
                 newer, which aren't obfuscated.
 """
@@ -28,6 +29,13 @@ INTERMEDIARY = {
 }
 NAMES = {'c2me-fabric': 'C2ME', 'vmp-fabric': 'VMP', 'ferrite-core': 'FerriteCore', 'scalablelux': 'ScalableLux',
          'lazydfu': 'LazyDFU', 'phosphor-legacy': 'Phosphor Legacy', 'alternate-current': 'Alternate Current'}
+
+# Mods that aren't on Modrinth for the versions that use them: name, version, licence, source.
+OTHER = {
+    'lithium-fabric-mc1.16.1-0.5.1.jar': ('Lithium', 'mc1.16.1-0.5.1', 'LGPL-3.0-only', 'https://github.com/CaffeineMC/lithium-fabric/tree/mc1.16.1-0.5.1'),
+    'phosphor-fabric-mc1.16.1-0.6.0+build.7.jar': ('Phosphor', 'mc1.16.1-0.6.0', 'LGPL-3.0-only', 'https://github.com/CaffeineMC/phosphor-fabric/tree/mc1.16.1-v0.6.0'),
+    'c2me-fabric-mc1.16.5-0.2.0+alpha.5.granite.1.jar': ("C2ME (Granite's own build)", '0.2.0+alpha.5.granite.1', 'MIT', 'https://github.com/Double0Derp/Granite/tree/main/granite/backports/c2me-1.16'),
+}
 
 
 def fetch(url):
@@ -71,7 +79,16 @@ def pin(mc):
         rows.append((name, mc, licence, src))
     mods = []
     for spec in filter(None, p.get('mods', '').split(',')):
-        slug, _, want = spec.strip().partition('@')
+        spec = spec.strip()
+        if spec.startswith(('https://', 'backports/')):
+            local = not spec.startswith('https://')
+            data = open(os.path.join(ROOT, spec), 'rb').read() if local else fetch(spec)
+            name = urllib.parse.unquote(spec.rsplit('/', 1)[1])
+            mods.append({'file': name, 'path' if local else 'url': spec, 'sha512': hashlib.sha512(data).hexdigest()})
+            rows.append(OTHER[name])
+            print(f'{mc:8} {OTHER[name][0]:18} {OTHER[name][1]:34} {name}')
+            continue
+        slug, _, want = spec.partition('@')
         project = json.loads(fetch(f'https://api.modrinth.com/v2/project/{slug}'))
         versions = json.loads(fetch(f'https://api.modrinth.com/v2/project/{slug}/version'))
         loaders = {'fabric', 'legacy-fabric'} if p.get('intermediary') != 'ornithe' else {'ornithe'}

@@ -2,7 +2,7 @@
 
 https://granitelauncher.com
 
-A faster Minecraft server that still runs Fabric mods, for every Minecraft version from 1.20 to 26.4. A launcher that plays with it is in `launcher/`, on hold for now.
+A faster Minecraft server that still runs Fabric mods, for Minecraft 1.20 to 26.4.1, 1.16 to 1.16.5, 1.12 to 1.12.2 and every server from Alpha 0.1.0 to 1.3.2. A launcher that plays with it is in `launcher/`, on hold for now.
 
 | Folder | What it is |
 |---|---|

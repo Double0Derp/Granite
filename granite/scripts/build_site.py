@@ -77,7 +77,7 @@ if missing:
 groups = {}
 for p in vs:
     mc = p['minecraft_version']
-    groups.setdefault('Alpha' if mc[0] == 'a' else 'Beta' if mc[0] == 'b' else 'Release 1.0 to 1.3' if p.get('java_version') == '8'
+    groups.setdefault('Alpha' if mc[0] == 'a' else 'Beta' if mc[0] == 'b' else 'Release 1.0 to 1.3' if re.match(r'1\.[0-3](\.|$)', mc)
                       else 'Minecraft 26' if mc.startswith('26') else 'Minecraft ' + '.'.join(mc.split('.')[:2]), []).append(p)
 
 
@@ -85,7 +85,7 @@ def label(mc):
     return {'a': 'Alpha ', 'b': 'Beta '}.get(mc[0], '') + mc.lstrip('ab')
 
 
-java = lambda p: f"Java {p['java_version']}" + (' or newer' if p['java_version'] != '25' else '')
+java = lambda p: f"Java {p['java_version']}" + (' or newer' if p['java_version'] != '25' else '') + (', faster on 17 or newer' if p['java_version'] == '8' and 'c2me' in p.get('mods', '') else '')
 options = ''.join(f'<optgroup label="{g}">' + ''.join(
     f'<option value="{p["minecraft_version"]}" data-jar="{p["jar"]}" data-size="{p["size"]}" data-java="{java(p)}"{" data-own" if p.get("own") else ""}>{label(p["minecraft_version"])}</option>' for p in ps)
     + '</optgroup>' for g, ps in groups.items())
