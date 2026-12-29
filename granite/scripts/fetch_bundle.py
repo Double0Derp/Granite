@@ -17,8 +17,11 @@ def fetch(entry, dest):
     algo = 'sha512' if 'sha512' in entry else 'sha256'
     if os.path.exists(path) and hashlib.new(algo, open(path, 'rb').read()).hexdigest() == entry[algo]:
         return path
-    req = urllib.request.Request(entry['url'], headers={'User-Agent': 'granite-build'})
-    data = urllib.request.urlopen(req, timeout=120).read()
+    if 'path' in entry:  # one of Granite's own ports
+        data = open(os.path.join(HERE, '..', entry['path']), 'rb').read()
+    else:
+        req = urllib.request.Request(entry['url'], headers={'User-Agent': 'granite-build'})
+        data = urllib.request.urlopen(req, timeout=120).read()
     if hashlib.new(algo, data).hexdigest() != entry[algo]:
         sys.exit(f'Hash mismatch for {entry["file"]}')
     os.makedirs(dest, exist_ok=True)

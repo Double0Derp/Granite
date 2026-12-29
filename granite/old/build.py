@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds Granite for the oldest servers (Alpha 0.1.0 to 1.3.2): one jar per version.
+"""Builds Granite for the oldest servers (Alpha 0.1.0 to 1.3.2) and for 1.12 to 1.12.2: one jar per version.
 
   python3 old/build.py b1.7.3 [more versions | all] [--dev]     jars go to old/build/<version>/
   python3 old/build.py --named b1.7.3                           old/build/<version>/named.jar to read or decompile
@@ -125,8 +125,14 @@ def server(v):
         l = launcher()
         for f in glob.glob(l + '/dev/granite/launcher/*.class'): put(os.path.relpath(f, l), open(f, 'rb').read())
         put('granite/build.properties', f'version={MODVER}\nminecraft={v}\njava=8\n' + ('' if info['mojang'] else f'serverSha1={info["sha1"]}\n'))
-        put('granite/mods.index', f'granite true granite/mods/granite-core-{MODVER}.jar\n'); put(f'granite/mods/granite-core-{MODVER}.jar', open(c, 'rb').read())
-        put('META-INF/THIRD-PARTY.md', open(HERE + '/THIRD-PARTY.md').read())
+        put('granite/mods.index', f'granite true granite/mods/granite-core-{MODVER}.jar\n' + ''.join(
+            json.loads(zipfile.ZipFile(f'{ROOT}/backports/{m}').read('fabric.mod.json'))['id'] + f' true granite/mods/{m}\n' for m in info.get('mods', []))); put(f'granite/mods/granite-core-{MODVER}.jar', open(c, 'rb').read())
+        for m in info.get('mods', []): put(f'granite/mods/{m}', open(f'{ROOT}/backports/{m}', 'rb').read())
+        tp = open(HERE + '/THIRD-PARTY.md').read()
+        if info.get('mods'):
+            tp = tp.replace('gen2 | CC0-1.0 | https://github.com/OrnitheMC/calamus |', "gen2 | CC0-1.0 | https://github.com/OrnitheMC/calamus |\n| Phosphor Legacy (Granite's build for Ornithe) | 0.1.5+granite.1 | LGPL-3.0-only | https://github.com/Double0Derp/Granite/tree/main/granite/backports/phosphor-legacy-1.12 |")
+            tp = tp.replace('There are no third-party mods in this jar.', 'The mod is a separate jar, extracted to `.granite/mods`. To use your own version, put it in `mods/`.')
+        put('META-INF/THIRD-PARTY.md', tp)
         for j in libs() + [inter]:
             with zipfile.ZipFile(j) as y:
                 for n in y.namelist():

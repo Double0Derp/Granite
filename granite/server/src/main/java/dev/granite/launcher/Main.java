@@ -346,7 +346,7 @@ public final class Main {
         boolean c2me = false;
         for (Path p : addMods) if (p.getFileName().toString().startsWith("c2me")) c2me = true;
         Path file = Paths.get("config", "c2me.toml");
-        if (!c2me) return;
+        if (!c2me || "builtin".equals(BUILD.getProperty("c2meThreads"))) return;
         try {
             if (!Files.exists(file)) {
                 Files.createDirectories(file.getParent());

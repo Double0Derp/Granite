@@ -1,6 +1,6 @@
 # build output
 granite/**/build/
-granite/.gradle/
+granite/**/.gradle/
 launcher/node_modules/
 launcher/dist/
 # fetched by granite/scripts/fetch_bundle.py

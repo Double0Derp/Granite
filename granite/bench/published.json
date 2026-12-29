@@ -203,5 +203,42 @@
     "2.2–3.0 GB"
    ]
   ]
+ },
+ "1.16.5": {
+  "race": [
+   7.5,
+   3.3
+  ],
+  "servers": [
+   "Plain Fabric",
+   "Granite"
+  ],
+  "note": "Minecraft 1.16.5 has no command for reading tick times, so they aren't listed. On Java older than 17, Granite runs without C2ME and gains less.",
+  "rows": [
+   [
+    "Load a saved world",
+    "1,024 chunks, 25,000 entities",
+    "7.0–8.8 s",
+    "2.8–3.8 s"
+   ],
+   [
+    "Generate new terrain",
+    "1,024 chunks",
+    "16.3–17.3 s",
+    "8.5–9.8 s"
+   ],
+   [
+    "Startup",
+    "with a saved world",
+    "16.6–18.0 s",
+    "13.7–14.5 s"
+   ],
+   [
+    "Peak memory",
+    "loading the saved world",
+    "1.8–2.1 GB",
+    "1.5–1.9 GB"
+   ]
+  ]
  }
 }

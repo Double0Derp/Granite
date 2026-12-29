@@ -1,0 +1,17 @@
+plugins { id 'net.fabricmc.fabric-loom-remap' version '1.20.2' }
+version = '0.2.0+alpha.5.granite.1'
+base { archivesName = 'c2me-fabric-mc1.16.5' }
+repositories { mavenCentral() ; maven { url = 'https://jitpack.io' } }
+loom { serverOnlyMinecraftJar() ; accessWidenerPath = file('src/main/resources/c2me.accesswidener') }
+dependencies {
+    minecraft 'com.mojang:minecraft:1.16.5'
+    mappings 'net.fabricmc:yarn:1.16.5+build.10:v2'
+    modImplementation 'net.fabricmc:fabric-loader:0.20.1'
+    for (lib in ['com.ibm.async:asyncutil:0.1.0', 'com.electronwill.night-config:toml:3.6.4', 'com.electronwill.night-config:core:3.6.4', 'org.threadly:threadly:6.6']) {
+        implementation lib
+        include lib
+    }
+}
+processResources { inputs.property 'version', project.version ; filesMatching('fabric.mod.json') { expand version: project.version } }
+java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
+tasks.withType(JavaCompile).configureEach { it.options.release = 17 ; it.options.encoding = 'UTF-8' }
