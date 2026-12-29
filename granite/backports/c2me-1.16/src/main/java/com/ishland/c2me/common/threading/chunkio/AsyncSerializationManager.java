@@ -74,14 +74,16 @@ public class AsyncSerializationManager {
             this.pos = chunk.getPos();
             this.lighting = Arrays.stream(LightType.values()).map(type -> new CachedLightingView(world.getLightingProvider(), chunk.getPos(), type)).collect(Collectors.toMap(CachedLightingView::getLightType, Function.identity()));
             final TickScheduler<Block> blockTickScheduler = chunk.getBlockTickScheduler();
-            if (blockTickScheduler instanceof DeepCloneable cloneable) {
+            if (blockTickScheduler instanceof DeepCloneable) {
+                final DeepCloneable cloneable = (DeepCloneable) blockTickScheduler;
                 this.blockTickScheduler = (TickScheduler<Block>) cloneable.deepClone();
             } else {
                 final ServerTickScheduler<Block> worldBlockTickScheduler = world.getBlockTickScheduler();
                 this.blockTickScheduler = new SimpleTickScheduler<>(Registry.BLOCK::getId, worldBlockTickScheduler.getScheduledTicksInChunk(chunk.getPos(), false, true), world.getTime());
             }
             final TickScheduler<Fluid> fluidTickScheduler = chunk.getFluidTickScheduler();
-            if (fluidTickScheduler instanceof DeepCloneable cloneable) {
+            if (fluidTickScheduler instanceof DeepCloneable) {
+                final DeepCloneable cloneable = (DeepCloneable) fluidTickScheduler;
                 this.fluidTickScheduler = (TickScheduler<Fluid>) cloneable.deepClone();
             } else {
                 final ServerTickScheduler<Fluid> worldFluidTickScheduler = world.getFluidTickScheduler();

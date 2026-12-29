@@ -30,15 +30,16 @@ public abstract class MixinThreadedChunkAnvilStorage {
 
     @Redirect(method = "getChunk", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/world/ThreadedAnvilChunkStorage;loadChunk(Lnet/minecraft/util/math/ChunkPos;)Ljava/util/concurrent/CompletableFuture;"))
     private CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>> redirectLoadChunk(ThreadedAnvilChunkStorage threadedAnvilChunkStorage, ChunkPos pos) {
-        if (chunkGenerator.getBiomeSource() instanceof IGlobalBiomeCache source)
+        if (chunkGenerator.getBiomeSource() instanceof IGlobalBiomeCache) {
+            final IGlobalBiomeCache source = (IGlobalBiomeCache) chunkGenerator.getBiomeSource();
             return this.loadChunk(pos).thenApplyAsync(either -> {
                 either.left().ifPresent(chunk -> {
                     final BiomeArray biomeArray = source.preloadBiomes(pos, chunk.getBiomeArray());
-                    if (chunk instanceof ProtoChunk protoChunk) protoChunk.setBiomes(biomeArray);
+                    if (chunk instanceof ProtoChunk) ((ProtoChunk) chunk).setBiomes(biomeArray);
                 });
                 return either;
             }, GlobalExecutors.invokingExecutor);
-        else
+        } else
             return this.loadChunk(pos);
     }
 

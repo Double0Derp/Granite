@@ -2,7 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.ishland.c2me.mixin",
-  "compatibilityLevel": "JAVA_16",
+  "compatibilityLevel": "JAVA_8",
   "mixinPriority": 1100,
   "mixins": [
     "access.IChunkHolder",
@@ -11,7 +11,6 @@
     "access.INbtCompound",
     "access.IServerChunkManager",
     "access.IThreadedAnvilChunkStorage",
-    "command.MixinCommandManager",
     "failsafe.MixinSinglePoolElement",
     "failsafe.MixinThreadedAnvilChunkStorage",
     "fixes.asynccatchers.MixinServerChunkManager",

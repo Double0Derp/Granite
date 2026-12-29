@@ -21,7 +21,8 @@ public class MixinChunkGenerator {
 
     @Inject(method = "populateBiomes", at = @At("HEAD"), cancellable = true)
     private void onPopulateBiomes(Registry<Biome> biomeRegistry, Chunk chunk, CallbackInfo ci) {
-        if (biomeSource instanceof IGlobalBiomeCache biomeSource1) {
+        if (biomeSource instanceof IGlobalBiomeCache) {
+            final IGlobalBiomeCache biomeSource1 = (IGlobalBiomeCache) biomeSource;
             ((ProtoChunk) chunk).setBiomes(biomeSource1.preloadBiomes(chunk.getPos(), chunk.getBiomeArray()));
             ci.cancel();
         }

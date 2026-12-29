@@ -42,7 +42,8 @@ public class ASMTransformerNbtOpsMapBuilderFastUtilMap {
                         boolean patched = false;
                         while (iterator.hasNext()) {
                             final AbstractInsnNode next = iterator.next();
-                            if (next instanceof MethodInsnNode methodInsnNode) {
+                            if (next instanceof MethodInsnNode) {
+                                final MethodInsnNode methodInsnNode = (MethodInsnNode) next;
                                 if (methodInsnNode.getOpcode() == Opcodes.INVOKESTATIC &&
                                         methodInsnNode.owner.equals("com/google/common/collect/Maps") &&
                                         methodInsnNode.name.equals("newHashMap") &&

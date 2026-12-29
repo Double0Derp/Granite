@@ -28,7 +28,8 @@ public class ASMTransformerLithiumChunkAccessWorkaround {
                     if (method.name.equals("c2me$getChunkOffThread") && method.desc.equals(ASMTransformerMakeVolatile.remapMethodDescriptor("(IILnet/minecraft/class_2806;Z)Lnet/minecraft/class_2791;"))) {
                         ASMMixinPlugin.LOGGER.info("Replacing lithium chunk_access method getChunkOffThread to apply non-blocking async chunk request");
                         final Optional<MethodNode> getChunkOffThread = classNode.methods.stream().filter(methodNode -> methodNode.name.equals("getChunkOffThread")).findAny();
-                        getChunkOffThread.ifPresentOrElse(oldMethodNode -> {
+                        if (getChunkOffThread.isPresent()) {
+                            final MethodNode oldMethodNode = getChunkOffThread.get();
                             final MethodNode newMethodNode = new MethodNode();
                             method.accept(newMethodNode);
                             newMethodNode.name = oldMethodNode.name;
@@ -40,9 +41,9 @@ public class ASMTransformerLithiumChunkAccessWorkaround {
                             newMethodNode.tryCatchBlocks = new ArrayList<>(method.tryCatchBlocks);
                             classNode.methods.remove(oldMethodNode);
                             classNode.methods.add(newMethodNode);
-                        }, () -> {
+                        } else {
                             ASMMixinPlugin.LOGGER.warn("lithium getChunkOffThread not found");
-                        });
+                        }
                         break;
                     }
                 }

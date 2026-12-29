@@ -213,7 +213,7 @@
    "Plain Fabric",
    "Granite"
   ],
-  "note": "Minecraft 1.16.5 has no command for reading tick times, so they aren't listed. On Java older than 17, Granite runs without C2ME and gains less.",
+  "note": "Minecraft 1.16.5 has no command for reading tick times, so they aren't listed. The Java 8 results are close: 4.0–5.0 s against 8.8–10.0 s for the saved world, and 9.8–10.0 s against 17.6–18.1 s for new terrain.",
   "rows": [
    [
     "Load a saved world",

@@ -69,7 +69,7 @@ public class C2MEMod implements ModInitializer {
                 final ByteArrayInputStream inputStream = new ByteArrayInputStream(outputStream.toByteArray());
                 final InputStream wrappedInputStream = version.wrap(inputStream);
                 long startTime = System.nanoTime();
-                final byte[] readAllBytes = wrappedInputStream.readAllBytes();
+                final byte[] readAllBytes = com.google.common.io.ByteStreams.toByteArray(wrappedInputStream);
                 wrappedInputStream.close();
                 long endTime = System.nanoTime();
                 if (!suppressLog) LOGGER.info("{} read speed: {} MB/s ({} MB/s compressed)", name, decimalFormat.format((readAllBytes.length / 1024.0 / 1024.0) / ((endTime - startTime) / 1_000_000_000.0)), decimalFormat.format((outputStream.size() / 1024.0 / 1024.0) / ((endTime - startTime) / 1_000_000_000.0)));
@@ -89,7 +89,7 @@ public class C2MEMod implements ModInitializer {
                     array.set(value, i);
                     return i;
                 }))
-                .toList();
+                .collect(java.util.stream.Collectors.toList());
         final List<Integer> join = Combinators.collect(futures, Collectors.toList()).toCompletableFuture().join();
         for (int i = 0; i < taskSize; i++) {
             if (array.get(i) != join.get(i))

@@ -48,9 +48,19 @@
    "sha512": "5ce97828d70baceec7f115abf5dd337f0dfb23534847687ba331e16081e851f48ab6dcbaa013e770cd615776441b737fd7473a1aabc423dea351b7caf1e222f0"
   },
   {
+   "file": "c2me-fabric-mc1.16.1-0.2.0+alpha.5.granite.2.jar",
+   "path": "backports/c2me-fabric-mc1.16.1-0.2.0+alpha.5.granite.2.jar",
+   "sha512": "415d5b6a5b65ce7f8cd63d5b70c25241bc3b05079c011ca2b211a5300927aaca9bfd6b133874440057092f784940d879fe5afa82c76f9b19a890a0f7ed2776cf"
+  },
+  {
    "file": "phosphor-fabric-mc1.16.1-0.6.0+build.7.jar",
    "url": "https://github.com/CaffeineMC/phosphor-fabric/releases/download/mc1.16.1-v0.6.0/phosphor-fabric-mc1.16.1-0.6.0+build.7.jar",
    "sha512": "3616f92e3e0632d3f3f9cd2543eeacdd13a87470b603a782f3a42331b507ee448b28de30846099c2ae0a38f5daa8b30b24c44eda59fc0bd31467b756b725ad62"
+  },
+  {
+   "file": "krypton-mc1.16-0.1.2+granite.1.jar",
+   "path": "backports/krypton-mc1.16-0.1.2+granite.1.jar",
+   "sha512": "61d2b6018cba2dd4a1a56fe1472cb797c7e01ca1e94493d0820180d80a46c9bf02f9fa0a15ced6d734061e54b0fc6cee16fd2705795bf1631db9726febbcda05"
   },
   {
    "file": "lazydfu-0.1.2.jar",

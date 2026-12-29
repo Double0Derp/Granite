@@ -12,7 +12,8 @@ public class MixinBiomeSource {
 
     @Redirect(method = {"getBiomesInArea", "locateBiome(IIIIILjava/util/function/Predicate;Ljava/util/Random;Z)Lnet/minecraft/util/math/BlockPos;"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/biome/source/BiomeSource;getBiomeForNoiseGen(III)Lnet/minecraft/world/biome/Biome;"))
     private Biome redirectGetBiomeForNoiseGen(BiomeSource biomeSource, int biomeX, int biomeY, int biomeZ) {
-        if (biomeSource instanceof IGlobalBiomeCache globalBiomeCache) {
+        if (biomeSource instanceof IGlobalBiomeCache) {
+            final IGlobalBiomeCache globalBiomeCache = (IGlobalBiomeCache) biomeSource;
             return globalBiomeCache.getBiomeForNoiseGenFast(biomeX, biomeY, biomeZ);
         }
         return biomeSource.getBiomeForNoiseGen(biomeX, biomeY, biomeZ);
