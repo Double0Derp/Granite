@@ -1,0 +1,39 @@
+# Publishes a GitHub Release with the tested jars that granitelauncher.com offers (docs/downloads).
+# Actions tab > "Publish release" > "Run workflow", and fill in the version, like v0.4.3.
+name: Publish release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version of this release, like v0.4.3'
+        required: true
+      notes:
+        description: "What's new (optional)"
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the jars
+        run: |
+          if [ ! -d docs/downloads ]; then
+            echo "No jars are committed in docs/downloads any more: the site links to release files. Publish a new release with gh release create (see README)."
+            exit 1
+          fi
+          cd docs/downloads && sha256sum -c SHA256SUMS.txt --quiet
+      - name: Publish
+        env:
+          GH_TOKEN: '${{ github.token }}'
+          TAG: '${{ inputs.version }}'
+          NOTES: '${{ inputs.notes }}'
+        run: |
+          case "$TAG" in v[0-9]*) ;; *) echo "The version must look like v0.4.3, not '$TAG'"; exit 1;; esac
+          printf '%s\n\nPick the jar with your Minecraft version in its name. `granite-1.16.3.jar` is the server; the `granite-core` files are the mod alone.\n' "$NOTES" > notes.md
+          gh release create "$TAG" docs/downloads/*.jar docs/downloads/SHA256SUMS.txt --target "$GITHUB_SHA" --title "Granite ${TAG#v}" --notes-file notes.md

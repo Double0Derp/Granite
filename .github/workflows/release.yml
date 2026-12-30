@@ -1,21 +1,12 @@
 # Builds Granite for every supported Minecraft version, and Granite Launcher for every platform.
-# Publish a GitHub Release either by pushing a tag like v0.4.0, or from the Actions tab:
-# "Build and release" > "Run workflow", with the version tag filled in. Leave it empty to only build.
-# With "prebuilt_ref" filled in, nothing is built: the jars committed in docs/downloads at that commit or branch are
-# published instead (used once, to move the jars the website used to serve onto a release).
-name: Build and release
+# Builds everything from source, the launcher too. To release the server jars, use "Publish release" (publish.yml) instead.
+name: Build from source (with launcher)
 
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
     inputs:
       release:
         description: 'Version tag to publish, like v0.4.0. Leave empty to only build.'
-        required: false
-        default: ''
-      prebuilt_ref:
-        description: 'Publish the jars committed in docs/downloads at this commit or branch instead of building. Usually empty.'
         required: false
         default: ''
 
@@ -24,7 +15,6 @@ permissions:
 
 jobs:
   jars:
-    if: inputs.prebuilt_ref == '' || inputs.prebuilt_ref == null
     strategy:
       fail-fast: false
       matrix:
@@ -50,7 +40,6 @@ jobs:
 
   launcher:
     needs: jars
-    if: inputs.prebuilt_ref == '' || inputs.prebuilt_ref == null
     strategy:
       fail-fast: false
       matrix:
@@ -91,16 +80,11 @@ jobs:
   release:
     # The launcher is on hold, so a failed launcher build doesn't stop the jars from being released;
     # its files are added when it did build. The website links straight to this release's files.
-    if: always() && (needs.jars.result == 'success' || inputs.prebuilt_ref != '') && (startsWith(github.ref, 'refs/tags/') || inputs.release != '')
+    if: always() && needs.jars.result == 'success' && inputs.release != ''
     needs: [jars, launcher]
     runs-on: ubuntu-latest
     steps:
-      - name: Take the jars already committed at ${{ inputs.prebuilt_ref }}
-        if: inputs.prebuilt_ref != ''
-        uses: actions/checkout@v4
-        with: { ref: '${{ inputs.prebuilt_ref }}', path: prebuilt, sparse-checkout: docs/downloads }
       - uses: actions/download-artifact@v4
-        if: inputs.prebuilt_ref == '' || inputs.prebuilt_ref == null
         with: { path: out }
       - name: Collect files
         run: |
@@ -116,14 +100,11 @@ jobs:
             n=$(echo "$f" | sed -E 's/^granite-core-mc/granite-core-/; s/-[0-9]+\.[0-9]+\.[0-9]+(-[a-z]+)?\.jar$/.jar/')
             [ "$n" = "$f" ] || mv "$f" "$n"
           done
-          # prebuilt jars already have the website's names
-          if [ -d ../prebuilt/docs/downloads ]; then cp ../prebuilt/docs/downloads/*.jar .; fi
           sha256sum * > SHA256SUMS.txt
       - name: Publish release
         env:
           GH_TOKEN: '${{ github.token }}'
           TAG: "${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || inputs.release }}"
-          TARGET: "${{ inputs.prebuilt_ref || github.sha }}"
         run: |
           case "$TAG" in v[0-9]*) ;; *) echo "The release tag must look like v0.4.0, not '$TAG'"; exit 1;; esac
-          gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --target "$TARGET" --title "Granite $TAG" --generate-notes --prerelease
+          gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Granite $TAG" --generate-notes --prerelease
