@@ -72,6 +72,10 @@
     <dt>FerriteCore and Krypton</dt><dd>Less memory and lighter networking. FerriteCore has no working build for 1.21.2 or 1.20.3, so those jars leave it out.</dd>
   </dl>
 
+  <h2 id="rust">26.2 with Rust</h2>
+  <p>There are two jars for 26.2. The second one, <code>granite-26.2-rust.jar</code>, calculates the terrain's shape and looks up biomes in Rust. Once the server had warmed up, it generated 1,024 new chunks in 14–17 s against 19–21 s for the regular jar. The gain is smaller in the first minutes after a start, and loading existing chunks is as fast as before.</p>
+  <p>The world comes out the same: we compared over 500 million blocks and 8 million biome lookups with Minecraft's own results and found no difference. It's new and has had less testing than the regular jar. We ran it on Linux, and checked the calculations for Windows and ARM in emulators. The Mac version is untested. Where the Rust part can't load, the server uses Java and says so in the log. You can switch between the two jars at any time.</p>
+
   <h2>Settings</h2>
   <p><code>granite.properties</code> switches each built-in mod on or off. <code>config/granite-core.properties</code> does the same for Granite Core's own changes. Both are written on the first start.</p>
   <p>If one of your mods conflicts with a built-in one, Granite leaves its own out and says so in the log.</p>

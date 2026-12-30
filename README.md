@@ -6,11 +6,13 @@ A faster Minecraft server that still runs Fabric mods, for Minecraft 1.20 to 26.
 
 | Folder | What it is |
 |---|---|
+| `granite/native/` | Granite's Rust library, used by the Rust edition of 26.2. `build.sh` builds it for every system; then `./gradlew build -Pmc=26.2 -Prust -Pmod_version=0.5.0`. |
 | `granite/` | The Granite server jar (replaces `fabric-server-launch.jar`) and Granite Core, the Fabric mod with Granite's own fixes. One jar per Minecraft version. Gradle, built with Java 25. |
 | `launcher/` | Granite Launcher for Windows, macOS and Linux. Electron. On hold, and not offered on the website. |
 | `docs/` | The website at https://granitelauncher.com, served by GitHub Pages. |
 | `brand/` | The granite block logo: `block.py` draws `block.svg` (large sizes) and `block-small.svg` (16 to 32 px). |
-| `.github/workflows/release.yml` | Builds everything and publishes a release when you push a tag. |
+| `.github/workflows/publish.yml` | Publishes a release with the tested jars from `docs/downloads`, by hand from the Actions tab. |
+| `.github/workflows/release.yml` | Builds everything from source, the launcher too. |
 
 ## Publish
 

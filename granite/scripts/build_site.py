@@ -65,6 +65,13 @@ for p in vs:
     p['jar'], p['core'] = f'granite-{edition(mc)}.jar', f'granite-core-{edition(mc)}.jar'
     missing += [n for n in (p['jar'], p['core']) if n not in sizes]
     p['size'] = f"{sizes.get(p['jar'], 0) / 1048576:.1f} MB"
+# The edition of 26.2 that uses Granite's Rust library (built with ./gradlew build -Pmc=26.2 -Prust -Pmod_version=0.5.0)
+rust = next(dict(p) for p in vs if p['minecraft_version'] == '26.2')
+rust['minecraft_version'] = '26.2-rust'
+rust['jar'], rust['core'] = 'granite-26.2-rust.jar', 'granite-core-26.2-rust.jar'
+missing += [n for n in (rust['jar'], rust['core']) if n not in sizes]
+rust['size'] = f"{sizes.get(rust['jar'], 0) / 1048576:.1f} MB"
+vs.insert(next(i for i, p in enumerate(vs) if p['minecraft_version'] == '26.2') + 1, rust)
 # The oldest servers (old/build.py). Only versions in old/tested.json are listed.
 OLD = os.path.join(ROOT, 'old')
 tested = {t['id'] for t in json.load(open(os.path.join(OLD, 'tested.json')))}
@@ -88,7 +95,7 @@ for p in vs:
 
 
 def label(mc):
-    return {'a': 'Alpha ', 'b': 'Beta '}.get(mc[0], '') + mc.lstrip('ab')
+    return {'a': 'Alpha ', 'b': 'Beta '}.get(mc[0], '') + mc.lstrip('ab').replace('-rust', ' with Rust')
 java = lambda p: f"Java {p['java_version']}" + (' or newer' if p['java_version'] != '25' else '')
 options = ''.join(f'<optgroup label="{g}">' + ''.join(
     f'<option value="{p["minecraft_version"]}" data-jar="{p["jar"]}" data-size="{p["size"]}" data-java="{java(p)}"{" data-own" if p.get("own") else ""}>{label(p["minecraft_version"])}</option>' for p in ps)
