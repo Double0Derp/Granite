@@ -1,11 +1,8 @@
 # Builds Granite for every supported Minecraft version, and Granite Launcher for every platform.
-# Publish a GitHub Release either by pushing a tag like v0.4.0, or from the Actions tab:
-# "Build and release" > "Run workflow", with the version tag filled in. Leave it empty to only build.
-name: Build and release
+# Builds everything from source, the launcher too. To release the server jars, use "Publish release" (publish.yml) instead.
+name: Build from source (with launcher)
 
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
     inputs:
       release:
