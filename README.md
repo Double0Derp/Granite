@@ -6,17 +6,19 @@ A faster Minecraft server that still runs Fabric mods, for Minecraft 1.20 to 26.
 
 | Folder | What it is |
 |---|---|
+| `granite/native/` | Granite's Rust library, used by the Rust edition of 26.2. `build.sh` builds it for every system; then `./gradlew build -Pmc=26.2 -Prust -Pmod_version=0.5.0`. |
 | `granite/` | The Granite server jar (replaces `fabric-server-launch.jar`) and Granite Core, the Fabric mod with Granite's own fixes. One jar per Minecraft version. Gradle, built with Java 25. |
 | `launcher/` | Granite Launcher for Windows, macOS and Linux. Electron. |
 | `docs/` | The website at https://granitelauncher.com, served by GitHub Pages. |
 | `brand/` | The granite block logo: `block.py` draws `block.svg` (large sizes) and `block-small.svg` (16 to 32 px). |
-| `.github/workflows/release.yml` | Builds everything and publishes a release when you push a tag. |
+| `.github/workflows/publish.yml` | Publishes a release with the tested jars from `docs/downloads`, by hand from the Actions tab. |
+| `.github/workflows/release.yml` | Builds everything from source, the launcher too. |
 
 ## Publish
 
 1. Push this folder to a new GitHub repository.
 2. **Site:** in the repository's Settings, open Pages and choose "Deploy from a branch", branch `main`, folder `/docs`. The site is served at https://granitelauncher.com (set by `docs/CNAME`). Its download buttons read the newest release from GitHub's API, using the repository named in the `granite-repo` meta tag in `docs/index.html`, and pick the right file for the visitor's system.
-3. **Release:** on GitHub, open Actions, choose "Build and release", click "Run workflow" and enter the version tag, for example `v0.4.0`. Pushing that tag (`git tag v0.4.0 && git push origin v0.4.0`) does the same. The workflow builds the jars and the launcher for every system, including the Windows installer, and publishes them as a pre-release with `SHA256SUMS.txt`. The website's download buttons pick up the new files by themselves.
+3. **Release:** on GitHub, open Actions, choose "Publish release", click "Run workflow" and enter the version, for example `v0.4.3`. It publishes the jars in `docs/downloads`.
 
 ## Build locally
 

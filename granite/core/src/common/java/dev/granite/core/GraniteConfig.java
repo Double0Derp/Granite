@@ -33,6 +33,9 @@ public final class GraniteConfig {
             "EntityTypeMixin", "LivingEntityMixin", "VillagerMixin"),
         new Option("skip-unchanged-chunk-saves", "don't rewrite chunks that were loaded but never changed (vanilla rewrites every loaded chunk).",
             "SimpleRegionStorageMixin", "SerializableChunkDataMixin", "ChunkStorageMixin", "ChunkSerializerMixin"),
+        new Option("rust-terrain", "generates the terrain's shape with Granite's Rust library. Off: Java does it. The terrain is the same.",
+            "RustTerrainMixin", "RustRandomStateMixin"),
+        new Option("rust-biomes", "looks up biomes with Granite's Rust library. The biomes are the same.", "RustBiomeMixin"),
     };
 
     private static final Map<String, Boolean> BY_MIXIN = new LinkedHashMap<>();

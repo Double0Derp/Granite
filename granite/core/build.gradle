@@ -25,14 +25,16 @@ dependencies {
 def num = { String v -> v.tokenize('.').collect { it == 'x' ? 999 : it as int }.with { it + [0] * (3 - it.size()) } }
 def cmp = { List a, List b -> (0..2).findResult { a[it] <=> b[it] ?: null } ?: 0 }
 def known = file('../versions').list().findAll { it.endsWith('.properties') }.collect { num(it - '.properties') }
-def rangeOf = { String name ->
+def rangeOf = { String folder ->
+    def name = folder - 'rust-'
     if (name == 'common') return [[0, 0, 0], [999, 999, 999]]
     def ends = name.tokenize('-')
     [num(ends[0]), num(ends[-1])]
 }
 def covers = { List r, List v -> cmp(r[0], v) <= 0 && cmp(v, r[1]) <= 0 }
 def me = num(project.minecraft_version)
-def layers = file('src').listFiles().findAll { it.directory && covers(rangeOf(it.name), me) }
+// Folders called "rust-<versions>" are only compiled with -Prust, for the edition that uses Granite's Rust library (../native).
+def layers = file('src').listFiles().findAll { it.directory && (!it.name.startsWith('rust-') || project.hasProperty('rust')) && covers(rangeOf(it.name), me) }
     .sort { d -> -known.count { covers(rangeOf(d.name), it) } }
 
 def pick = { String kind ->
