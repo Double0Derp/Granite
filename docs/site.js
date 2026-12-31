@@ -51,7 +51,7 @@ const $ = (s) => document.querySelector(s);
   function draw(lane, p) {
     const ctx = lane.canvas.getContext('2d'), c = lane.canvas.width / N, shown = Math.round(p * tiles.length);
     ctx.clearRect(0, 0, lane.canvas.width, lane.canvas.height);
-    tiles.forEach((t, i) => { ctx.fillStyle = i < shown ? t.color : '#dcd8d3'; ctx.fillRect(t.x * c + 0.5, t.y * c + 0.5, c - 1, c - 1); });
+    tiles.forEach((t, i) => { ctx.fillStyle = i < shown ? t.color : '#332c2f'; ctx.fillRect(t.x * c + 0.5, t.y * c + 0.5, c - 1, c - 1); });
   }
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let raf = 0;
@@ -62,12 +62,19 @@ const $ = (s) => document.querySelector(s);
       const at = still ? Infinity : Math.max(0, now - t0) / 1000 * SPEED;
       for (const l of lanes) { draw(l, Math.min(1, at / l.seconds)); l.out.textContent = `${Math.min(at, l.seconds).toFixed(1)} s`; }
       if (lanes.some((l) => at < l.seconds)) raf = requestAnimationFrame(step);
+      times(at);
     }(t0));
+  }
+  // how many times as fast: counts up while plain Fabric is still loading, and ends on the measured figure
+  function times(at) {
+    const [f, g] = lanes.map((l) => l.seconds);
+    $('#times').textContent = `${(Math.max(g, Math.min(at, f)) / g).toFixed(1)}×`;
   }
   function show(p, run) {
     panels.forEach((q) => { q.hidden = q !== p; });
     [...$('#tabs').children].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === p.dataset.v)));
     lanes.forEach((l) => { l.seconds = Number(p.dataset[l.key]); draw(l, 0); l.out.textContent = `${l.seconds.toFixed(1)} s`; });
+    times(Infinity); $('#times-v').textContent = p.dataset.v;
     if (run) play();
   }
   panels.forEach((p) => {
