@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Puts the built jars and measured numbers on the site.
 
-  python3 scripts/build_site.py     run from granite/ after building every version in versions/
+  python3 scripts/build_site.py               run from granite/ after building every version in versions/
+  python3 scripts/build_site.py --page        rewrites the pages only and leaves docs/downloads as it is
 
 Copies the server and core jars to docs/downloads (with checksums) and rewrites the parts of docs/index.html and
 docs/server/index.html between <!--x--> and <!--/x--> markers.
@@ -33,16 +34,23 @@ def edition(mc):
     return {'a': 'alpha-', 'b': 'beta-'}.get(mc[0], '') + mc.lstrip('ab')
 
 
+PAGE = '--page' in sys.argv
+
+
 def add(p, server, core):
     p['jar'], p['core'] = f"granite-{edition(p['minecraft_version'])}.jar", f"granite-core-{edition(p['minecraft_version'])}.jar"
-    shutil.copy(server, os.path.join(OUT, p['jar']))
-    shutil.copy(core, os.path.join(OUT, p['core']))
+    if not PAGE:
+        shutil.copy(server, os.path.join(OUT, p['jar']))
+        shutil.copy(core, os.path.join(OUT, p['core']))
     p['size'] = f"{os.path.getsize(os.path.join(OUT, p['jar'])) / 1048576:.1f} MB"
 
 
 vs = [props(f) for f in glob.glob(os.path.join(ROOT, 'versions', '*.properties'))]
 vs.sort(key=lambda p: [int(x) for x in p['minecraft_version'].split('.')], reverse=True)
-shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
+if PAGE:
+    vs = [p for p in vs if os.path.exists(os.path.join(OUT, f"granite-{p['minecraft_version']}.jar"))]
+else:
+    shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
 for p in vs:
     mc = p['minecraft_version']
     add(p, os.path.join(ROOT, 'server', 'build', f'mc{mc}', 'libs', f'granite-{mc}-{version}.jar'),
@@ -82,32 +90,48 @@ java = lambda p: f"Java {p['java_version']}" + (' or newer' if p['java_version']
 options = ''.join(f'<optgroup label="{g}">' + ''.join(
     f'<option value="{p["minecraft_version"]}" data-jar="{p["jar"]}" data-size="{p["size"]}" data-java="{java(p)}"{" data-own" if p.get("own") else ""}>{label(p["minecraft_version"])}</option>' for p in ps)
     + '</optgroup>' for g, ps in groups.items())
-def row(p):
-    return (f'\n      <tr><th scope="row">{label(p["minecraft_version"])}</th><td>{java(p).replace(" or newer", "+")}{", your server.jar" if p.get("own") else ""}</td>'
-            f'<td><a href="/downloads/{p["jar"]}" download>{p["jar"]}</a> <span class="size">{p["size"]}</span></td>'
-            f'<td><a href="/downloads/{p["core"]}" download>Core mod</a></td></tr>')
 
 
+esc = html.escape
 rows = ''
-for k, (g, ps) in enumerate(groups.items()):
-    rows += (f'\n  <details{" open" if k == 0 else ""}><summary>{g} <span class="size">{len(ps)} versions</span></summary><div class="scroll"><table class="list">'
-             '<thead><tr><th scope="col">Version</th><th scope="col">Needs</th><th scope="col">Server</th><th scope="col">Mod only</th></tr></thead><tbody>'
-             + ''.join(map(row, ps)) + '\n    </tbody></table></div></details>')
-rows += '\n  '
+for g, ps in groups.items():
+    javas, own = {java(p) for p in ps}, [bool(p.get('own')) for p in ps]
+    need = f'Needs {javas.pop()}' + (' and your own copy of the original server.jar' if all(own) else '') if len(javas) == 1 else 'The Java you need is on each version'
+    rows += f'\n    <div class="era"><h3>{g}</h3><p>{need}.</p>\n      <ul>'
+    for p in ps:
+        small = [java(p).replace(' or newer', '+')] if javas else []
+        small += ['your server.jar'] if p.get('own') and not all(own) else []
+        name = re.sub('^(Alpha|Beta) | with Rust$', '', label(p['minecraft_version']))
+        small += ['with Rust'] if 'rust' in p['minecraft_version'] else []
+        rows += (f'<li><a href="/downloads/{p["jar"]}" download aria-label="Download Granite {label(p["minecraft_version"])}">{name}'
+                 + ''.join(f'<small>{t}</small>' for t in small) + '</a></li>')
+    rows += '</ul></div>'
+rows += '\n    '
+cores = ' '.join(f'<a href="/downloads/{p["core"]}" download>{label(p["minecraft_version"])}</a>' for p in vs)
+
+
+def ends(v):
+    """'12.3–14.1 s' as (12.3, 14.1)"""
+    n = [float(x) for x in re.findall(r'[\d.]+', v)]
+    return n[0], n[-1]
+
+
 pub = json.load(open(os.path.join(ROOT, 'bench', 'published.json'), encoding='utf-8'))
 panels = ''
-for i, (mc, b) in enumerate(pub.items()):
-    esc = html.escape
-    panels += (f'\n  <section class="panel" id="speed-{mc.replace(".", "-")}" data-v="{mc}" data-fabric="{b["race"][0]}" data-granite="{b["race"][1]}">\n'
-               f'    <h3>Minecraft {mc}</h3>\n    <table class="compare"><thead><tr><th scope="col">Test</th>'
-               + ''.join(f'<th scope="col"{" class=g" if s == "Granite" else ""}>{s}</th>' for s in b['servers']) + '</tr></thead><tbody>')
+for mc, b in pub.items():
+    panels += (f'\n    <section class="panel" id="speed-{mc.replace(".", "-")}" data-v="{mc}" data-fabric="{b["race"][0]}" data-granite="{b["race"][1]}">\n'
+               f'      <h3>Minecraft {mc}</h3>\n      <div class="tests">')
     for name, sub, *vals in b['rows']:
-        panels += (f'\n      <tr><th scope="row">{esc(name)}{f"<small>{esc(sub)}</small>" if sub else ""}</th>'
-                   + ''.join(f'<td data-label="{s}"{" class=g" if s == "Granite" else ""}>{esc(v)}</td>' for s, v in zip(b['servers'], vals)) + '</tr>')
-    panels += '\n    </tbody></table>\n' + (f'    <p class="note">{esc(b["note"])}</p>\n' if b['note'] else '') + '  </section>'
+        top = max(ends(v)[1] for v in vals)
+        panels += f'\n      <div class="test"><h4>{esc(name)}{f" <small>{esc(sub)}</small>" if sub else ""}</h4><dl>'
+        for s, v in zip(b['servers'], vals):
+            lo, hi = ends(v)
+            panels += (f'<div{" class=g" if s == "Granite" else ""}><dt>{s}</dt><dd><i style="--lo:{lo / top:.3f};--hi:{hi / top:.3f}"></i><span>{esc(v)}</span></dd></div>')
+        panels += '</dl></div>'
+    panels += '\n      </div>\n' + (f'      <p class="note">{esc(b["note"])}</p>\n' if b['note'] else '') + '    </section>'
 first = vs[0]
 fill(os.path.join(DOCS, 'index.html'), {
-    'options': options, 'rows': rows, 'panels': panels + '\n  ',
+    'options': options, 'rows': rows, 'panels': panels + '\n    ', 'cores': cores, 'count': str(len(vs)),
     'first': f'<a class="btn" id="dl" href="/downloads/{first["jar"]}" download>Download Granite {first["minecraft_version"]}</a>\n        <p class="fine" id="dl-info">{first["size"]}. Needs {java(first)}.</p>',
     'build': version,
     'cmd': f'<code id="cmd">java -Xms4G -Xmx4G -jar {first["jar"]} nogui</code>'})
