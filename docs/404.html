@@ -40,11 +40,12 @@
   <p>NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p>
 </footer>
 <script>
-// Downloads moved to Granite's GitHub release. Old links (/downloads/granite-b1.7.3-0.4.3-beta.jar, and the newer
-// /downloads/granite-beta-1.7.3.jar) are sent to the same file there, under its current name.
-const rel = 'https://github.com/Double0Derp/Granite/releases/download/v0.4.3/';
-const old = location.pathname.match(/^\/downloads\/granite-(core-mc)?([ab]?)([\w.-]+?)-0\.4\.\d+-beta\.jar$/);
-const now = location.pathname.match(/^\/downloads\/((?:granite-[\w.-]+\.jar)|SHA256SUMS\.txt)$/);
+// Downloads moved to Granite's GitHub release. Old links (/downloads/granite-b1.7.3-0.4.3-beta.jar, the later
+// /downloads/granite-beta-1.7.3.jar, and 26.2's former separate -rust jar) are sent to the same file there.
+const rel = 'https://github.com/Double0Derp/Granite/releases/download/v0.5.0/';
+const path = location.pathname.replace(/^(\/downloads\/granite-(?:core-)?26\.2)-rust\.jar$/, '$1.jar');
+const old = path.match(/^\/downloads\/granite-(core-mc)?([ab]?)([\w.-]+?)-0\.4\.\d+-beta\.jar$/);
+const now = path.match(/^\/downloads\/((?:granite-[\w.-]+\.jar)|SHA256SUMS\.txt)$/);
 if (old) location.replace(`${rel}granite-${old[1] ? 'core-' : ''}${{ a: 'alpha-', b: 'beta-' }[old[2]] || ''}${old[3]}.jar`);
 else if (now) location.replace(rel + now[1]);
 </script>

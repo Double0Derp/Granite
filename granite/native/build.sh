@@ -4,7 +4,7 @@
 set -e
 cd "$(dirname "$0")"
 export MACOSX_DEPLOYMENT_TARGET=11.0
-OUT=../core/src/rust-26.2/resources/natives; mkdir -p $OUT
+OUT=../core/src/rust-1.19-26.2/resources/natives; mkdir -p $OUT
 build() { cargo zigbuild --release --target "$1"; cp "target/${1%%.*}/release/$2" "$OUT/granite_native-$3"; }
 build x86_64-unknown-linux-gnu.2.17 libgranite_native.so linux-x86_64.so
 build aarch64-unknown-linux-gnu.2.17 libgranite_native.so linux-aarch64.so

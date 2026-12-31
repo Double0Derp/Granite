@@ -13,5 +13,5 @@ vfile.withInputStream { vprops.load(it) }
 
 allprojects {
     vprops.each { k, v -> ext.set(k, v) }
-    layout.buildDirectory = file("build/mc${mc}${project.hasProperty('rust') ? '-rust' : ''}")
+    layout.buildDirectory = file("build/mc${mc}")
 }

@@ -1,0 +1,81 @@
+{
+ "libs": [
+  {
+   "file": "asm-9.10.1.jar",
+   "url": "https://maven.fabricmc.net/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar",
+   "sha256": "ed825d10ab1399c8c0cb669e688cf0c8c82629b4c8399b58352b68e92ca10fcb"
+  },
+  {
+   "file": "asm-analysis-9.10.1.jar",
+   "url": "https://maven.fabricmc.net/org/ow2/asm/asm-analysis/9.10.1/asm-analysis-9.10.1.jar",
+   "sha256": "dede75a21306b65974ecd8f87114ff6970f09fb794157a4ca09ab25c888c2bfc"
+  },
+  {
+   "file": "asm-commons-9.10.1.jar",
+   "url": "https://maven.fabricmc.net/org/ow2/asm/asm-commons/9.10.1/asm-commons-9.10.1.jar",
+   "sha256": "6d0abefb7cbf972ea16edb37ec14835372505063a45f976ab7ea889ed9497895"
+  },
+  {
+   "file": "asm-tree-9.10.1.jar",
+   "url": "https://maven.fabricmc.net/org/ow2/asm/asm-tree/9.10.1/asm-tree-9.10.1.jar",
+   "sha256": "3dfb0d5b6a106cd40b5b250e39935fbf2f927f4477546a5369a3ac609cf0506b"
+  },
+  {
+   "file": "asm-util-9.10.1.jar",
+   "url": "https://maven.fabricmc.net/org/ow2/asm/asm-util/9.10.1/asm-util-9.10.1.jar",
+   "sha256": "1bb99d091fba2597dc6d51193e9bbcf0d8447e7ed96bd8f0198b18152f09655c"
+  },
+  {
+   "file": "fabric-loader-0.20.1.jar",
+   "url": "https://maven.fabricmc.net/net/fabricmc/fabric-loader/0.20.1/fabric-loader-0.20.1.jar",
+   "sha256": "d0c5a082e07410aaff9de7ab196aa6b4236002870f9ba3ad5c1260fcce5110ad"
+  },
+  {
+   "file": "sponge-mixin-0.17.5+mixin.0.8.7.jar",
+   "url": "https://maven.fabricmc.net/net/fabricmc/sponge-mixin/0.17.5%2Bmixin.0.8.7/sponge-mixin-0.17.5%2Bmixin.0.8.7.jar",
+   "sha256": "03f0065023bfc3045d71bfb99872451d9ad5a0800a5a0dac34ab8c7d5c134f5d"
+  },
+  {
+   "file": "intermediary-1.19.3.jar",
+   "url": "https://maven.fabricmc.net/net/fabricmc/intermediary/1.19.3/intermediary-1.19.3.jar",
+   "sha256": "ae08eb459342986c4af0dc664e7224710105c57c19b4d9e693cb436afc30c658"
+  }
+ ],
+ "mods": [
+  {
+   "file": "lithium-fabric-mc1.19.3-0.11.1.jar",
+   "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/53cwYYb1/lithium-fabric-mc1.19.3-0.11.1.jar",
+   "sha512": "920053ad9a72eab5cde10eaf8ddacdb672e3d3651e7e64b4b82f55c52a3fc3b4024097f05683c3cd1d44bbcb4566a4ae479011ecaa0e2061aef031a860495b0e"
+  },
+  {
+   "file": "c2me-fabric-mc1.19.3-0.2.0+alpha.10.0.jar",
+   "url": "https://cdn.modrinth.com/data/VSNURh3q/versions/FpgVeSQK/c2me-fabric-mc1.19.3-0.2.0%2Balpha.10.0.jar",
+   "sha512": "d2b65999547c24f0605b01ada07f7ca3b9647965e104cdd38c1c5896d2803a75a6f8ce4e49ccd7c3b4b33846e3ec900037fbe779c1e33faa247199ebd36acd71"
+  },
+  {
+   "file": "starlight-1.1.1+fabric.ae22326.jar",
+   "url": "https://cdn.modrinth.com/data/H8CaAYZC/versions/1.1.1%2B1.19/starlight-1.1.1%2Bfabric.ae22326.jar",
+   "sha512": "68f81298c35eaaef9ad5999033b8caf886f3c583ae1edc25793bdd8c2cbf5dce6549aa8d969c55796bd8b0d411ea8df2cd0aaeb9f43adf0691776f97cebe1f9f"
+  },
+  {
+   "file": "vmp-fabric-mc1.19.3-0.2.0+beta.7.47-all.jar",
+   "url": "https://cdn.modrinth.com/data/wnEe9KBa/versions/4HYfawHv/vmp-fabric-mc1.19.3-0.2.0%2Bbeta.7.47-all.jar",
+   "sha512": "c4adf102fc512b61bdda7bb7334e5f1426fb054c2b9dae7ffc39e82102f8bc9ce33efa7559ca9a796a315bee2f1f4c562dee54a29e5bce009eb51fea30725429"
+  },
+  {
+   "file": "ferritecore-5.1.0-fabric.jar",
+   "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/GHcKib6J/ferritecore-5.1.0-fabric.jar",
+   "sha512": "24b5790769a9da3d79a46435012bc6d0972042b874b195dc63aa911dcbcca29496c977477f6ca9e70a850432468e565490f75ba2730eb9ec4c304e03f48c1e1a"
+  },
+  {
+   "file": "krypton-0.2.1.jar",
+   "url": "https://cdn.modrinth.com/data/fQEb0iXm/versions/0.2.1/krypton-0.2.1.jar",
+   "sha512": "4dec2caf697fd5152f38b8ec774e32f83c2148c9f9ac06afb129fa434f24384751628e7ab700f783aec54a1cf50e650f32c6391fc8d4585f5789bc55e5e91d91"
+  },
+  {
+   "file": "lazydfu-0.1.3.jar",
+   "url": "https://cdn.modrinth.com/data/hvFnDODi/versions/0.1.3/lazydfu-0.1.3.jar",
+   "sha512": "dc3766352c645f6da92b13000dffa80584ee58093c925c2154eb3c125a2b2f9a3af298202e2658b039c6ee41e81ca9a2e9d4b942561f7085239dd4421e0cce0a"
+  }
+ ]
+}

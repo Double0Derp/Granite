@@ -27,4 +27,7 @@ public final class Compat {
         Climate.Sampler sampler = randomState.sampler();
         return (qx, qy, qz) -> source.getNoiseBiome(qx, qy, qz, sampler);
     }
+
+    /** The fluid at this place gets its first update when the chunk is ready. */
+    public static void scheduleFluid(net.minecraft.world.level.chunk.ChunkAccess chunk, net.minecraft.core.BlockPos pos) { chunk.markPosForPostprocessing(pos); }
 }

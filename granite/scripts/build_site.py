@@ -2,7 +2,7 @@
 """Points the site's downloads at a GitHub release and fills in the measured numbers.
 
   python3 scripts/build_site.py                      run from granite/ once the release for this version is published
-  python3 scripts/build_site.py --tag v0.4.2         a release other than v<mod_version>
+  python3 scripts/build_site.py --tag v0.4.2         a release other than v<newest Granite build>
   python3 scripts/build_site.py --sizes-from DIR     read file sizes from a folder of jars instead of the release,
                                                      to prepare the site before the release is published
 
@@ -40,6 +40,10 @@ def release_sizes(tag):
 
 
 version = props(os.path.join(ROOT, 'gradle.properties'))['mod_version']
+vs = [props(f) for f in glob.glob(os.path.join(ROOT, 'versions', '*.properties'))]
+vs = [p for p in vs if p.get('released') != 'no']      # still being tested
+# Versions can carry a newer Granite build of their own (mod_version in versions/<version>.properties)
+newest = max([version] + [p['mod_version'] for p in vs if 'mod_version' in p], key=lambda v: [int(x) for x in v.split('-')[0].split('.')])
 
 
 def edition(mc):
@@ -47,7 +51,7 @@ def edition(mc):
     return {'a': 'alpha-', 'b': 'beta-'}.get(mc[0], '') + mc.lstrip('ab')
 
 ap = argparse.ArgumentParser()
-ap.add_argument('--tag', default=f'v{version}')
+ap.add_argument('--tag', default=f'v{newest}')
 ap.add_argument('--sizes-from', metavar='DIR')
 args = ap.parse_args()
 base = f'https://github.com/{REPO}/releases/download/{args.tag}'
@@ -57,7 +61,6 @@ if args.sizes_from:
 else:
     sizes = release_sizes(args.tag)
 
-vs = [props(f) for f in glob.glob(os.path.join(ROOT, 'versions', '*.properties'))]
 vs.sort(key=lambda p: [int(x) for x in p['minecraft_version'].split('.')], reverse=True)
 missing = []
 for p in vs:
@@ -65,13 +68,6 @@ for p in vs:
     p['jar'], p['core'] = f'granite-{edition(mc)}.jar', f'granite-core-{edition(mc)}.jar'
     missing += [n for n in (p['jar'], p['core']) if n not in sizes]
     p['size'] = f"{sizes.get(p['jar'], 0) / 1048576:.1f} MB"
-# The edition of 26.2 that uses Granite's Rust library (built with ./gradlew build -Pmc=26.2 -Prust -Pmod_version=0.5.0)
-rust = next(dict(p) for p in vs if p['minecraft_version'] == '26.2')
-rust['minecraft_version'] = '26.2-rust'
-rust['jar'], rust['core'] = 'granite-26.2-rust.jar', 'granite-core-26.2-rust.jar'
-missing += [n for n in (rust['jar'], rust['core']) if n not in sizes]
-rust['size'] = f"{sizes.get(rust['jar'], 0) / 1048576:.1f} MB"
-vs.insert(next(i for i, p in enumerate(vs) if p['minecraft_version'] == '26.2') + 1, rust)
 # The oldest servers (old/build.py). Only versions in old/tested.json are listed.
 OLD = os.path.join(ROOT, 'old')
 tested = {t['id'] for t in json.load(open(os.path.join(OLD, 'tested.json')))}
@@ -93,7 +89,7 @@ for p in vs:
     groups.setdefault('Minecraft Alpha' if mc[0] == 'a' else 'Minecraft Beta' if mc[0] == 'b' else 'Minecraft 1.0 to 1.3' if re.match(r'1\.[0-3](\.|$)', mc)
                       else 'Minecraft 26' if mc.startswith('26') else 'Minecraft ' + '.'.join(mc.split('.')[:2]), []).append(p)
 def label(mc):
-    return {'a': 'Alpha ', 'b': 'Beta '}.get(mc[0], '') + mc.lstrip('ab').replace('-rust', ' with Rust')
+    return {'a': 'Alpha ', 'b': 'Beta '}.get(mc[0], '') + mc.lstrip('ab')
 java = lambda p: f"Java {p['java_version']}" + (' or newer' if p['java_version'] != '25' else '')
 options = ''.join(f'<optgroup label="{g}">' + ''.join(
     f'<option value="{p["minecraft_version"]}" data-jar="{p["jar"]}" data-size="{p["size"]}" data-java="{java(p)}"{" data-own" if p.get("own") else ""}>{label(p["minecraft_version"])}</option>' for p in ps)
@@ -109,8 +105,7 @@ for g, ps in groups.items():
     for p in ps:
         small = [java(p).replace(' or newer', '+')] if javas else []
         small += ['your server.jar'] if p.get('own') and not all(own) else []
-        name = re.sub('^(Alpha|Beta) | with Rust$', '', label(p['minecraft_version']))
-        small += ['with Rust'] if 'rust' in p['minecraft_version'] else []
+        name = re.sub('^(Alpha|Beta) ', '', label(p['minecraft_version']))
         rows += (f'<li><a href="{base}/{p["jar"]}" aria-label="Download Granite {label(p["minecraft_version"])}">{name}'
                  + ''.join(f'<small>{t}</small>' for t in small) + '</a></li>')
     rows += '</ul></div>'
@@ -143,6 +138,6 @@ fill(os.path.join(DOCS, 'index.html'), {
     'release': f'<meta name="granite-release" content="{base}">',
     'sums': f'<a href="{base}/SHA256SUMS.txt">Checksums</a>',
     'first': f'<a class="btn" id="dl" href="{base}/{first["jar"]}">Download Granite {first["minecraft_version"]}</a>\n        <p class="fine" id="dl-info">{first["size"]}. Needs {java(first)}.</p>',
-    'build': version,
+    'build': newest,
     'cmd': f'<code id="cmd">java -Xms4G -Xmx4G -jar {first["jar"]} nogui</code>'})
 print(len(vs), 'versions, linked to', base)
