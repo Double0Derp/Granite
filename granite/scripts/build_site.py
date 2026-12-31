@@ -7,7 +7,7 @@
 Copies the server and core jars to docs/downloads (with checksums) and rewrites the parts of docs/index.html and
 docs/server/index.html between <!--x--> and <!--/x--> markers.
 """
-import glob, hashlib, html, json, os, re, shutil, sys
+import glob, hashlib, html, io, json, os, re, shutil, sys, zipfile
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 DOCS = os.path.join(ROOT, '..', 'docs')
@@ -37,31 +37,47 @@ def edition(mc):
 PAGE = '--page' in sys.argv
 
 
+kept = set()
+
+
+def same(a, b):
+    """Whether two jars hold the same files. Their bytes can differ all the same, because jars store build times."""
+    if not os.path.exists(b):
+        return False
+    with zipfile.ZipFile(a) as x, zipfile.ZipFile(b) as y:
+        parts = [{n: z.getinfo(n).CRC for n in z.namelist()} for z in (x, y)]
+        diff = {n for n in parts[0].keys() | parts[1].keys() if parts[0].get(n) != parts[1].get(n)}
+        nested = lambda n: n.endswith('.jar') and all(n in q for q in parts)
+        return all(nested(n) and crcs(x.read(n)) == crcs(y.read(n)) for n in diff)
+
+
+def crcs(data):
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        return {n: z.getinfo(n).CRC for n in z.namelist()}
+
+
 def add(p, server, core):
     p['jar'], p['core'] = f"granite-{edition(p['minecraft_version'])}.jar", f"granite-core-{edition(p['minecraft_version'])}.jar"
     if not PAGE:
-        shutil.copy(server, os.path.join(OUT, p['jar']))
-        shutil.copy(core, os.path.join(OUT, p['core']))
+        for src, name in ((server, p['jar']), (core, p['core'])):
+            dst = os.path.join(OUT, name)
+            if not same(src, dst):
+                shutil.copy(src, dst); print('new', name)
+        kept.update((p['jar'], p['core']))
     p['size'] = f"{os.path.getsize(os.path.join(OUT, p['jar'])) / 1048576:.1f} MB"
 
 
 vs = [props(f) for f in glob.glob(os.path.join(ROOT, 'versions', '*.properties'))]
+vs = [p for p in vs if p.get('released') != 'no']      # still being tested
 vs.sort(key=lambda p: [int(x) for x in p['minecraft_version'].split('.')], reverse=True)
 if PAGE:
     vs = [p for p in vs if os.path.exists(os.path.join(OUT, f"granite-{p['minecraft_version']}.jar"))]
-else:
-    shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
+os.makedirs(OUT, exist_ok=True)
 for p in vs:
     mc = p['minecraft_version']
-    add(p, os.path.join(ROOT, 'server', 'build', f'mc{mc}', 'libs', f'granite-{mc}-{version}.jar'),
-        os.path.join(ROOT, 'core', 'build', f'mc{mc}', 'libs', f'granite-core-mc{mc}-{version}.jar'))
-# The edition of 26.2 that uses Granite's Rust library: ./gradlew build -Pmc=26.2 -Prust -Pmod_version=0.5.0
-RUST = '0.5.0'
-rust = next(dict(p) for p in vs if p['minecraft_version'] == '26.2')
-rust['minecraft_version'] = '26.2-rust'
-add(rust, os.path.join(ROOT, 'server', 'build', 'mc26.2-rust', 'libs', f'granite-26.2-{RUST}.jar'),
-    os.path.join(ROOT, 'core', 'build', 'mc26.2-rust', 'libs', f'granite-core-mc26.2-{RUST}.jar'))
-vs.insert(next(i for i, p in enumerate(vs) if p['minecraft_version'] == '26.2') + 1, rust)
+    own = p.get('mod_version', version)
+    add(p, os.path.join(ROOT, 'server', 'build', f'mc{mc}', 'libs', f'granite-{mc}-{own}.jar'),
+        os.path.join(ROOT, 'core', 'build', f'mc{mc}', 'libs', f'granite-core-mc{mc}-{own}.jar'))
 # The oldest servers (old/build.py). Only versions in old/tested.json are listed.
 OLD = os.path.join(ROOT, 'old')
 old = []
@@ -74,6 +90,10 @@ for v in json.load(open(os.path.join(OLD, 'versions.json'))):
     add(p, os.path.join(d, f'granite-{v["id"]}-{version}.jar'), os.path.join(d, f'granite-core-mc{v["id"]}-{version}.jar'))
     old.append(p)
 vs += old
+if not PAGE:
+    for n in os.listdir(OUT):
+        if n not in kept:
+            os.remove(os.path.join(OUT, n)); print('removed', n)
 with open(os.path.join(OUT, 'SHA256SUMS.txt'), 'w') as f:
     for n in sorted(os.listdir(OUT)):
         if n.endswith('.jar'):
@@ -85,7 +105,7 @@ for p in vs:
     groups.setdefault('Minecraft Alpha' if mc[0] == 'a' else 'Minecraft Beta' if mc[0] == 'b' else 'Minecraft 1.0 to 1.3' if re.match(r'1\.[0-3](\.|$)', mc)
                       else 'Minecraft 26' if mc.startswith('26') else 'Minecraft ' + '.'.join(mc.split('.')[:2]), []).append(p)
 def label(mc):
-    return {'a': 'Alpha ', 'b': 'Beta '}.get(mc[0], '') + mc.lstrip('ab').replace('-rust', ' with Rust')
+    return {'a': 'Alpha ', 'b': 'Beta '}.get(mc[0], '') + mc.lstrip('ab')
 java = lambda p: f"Java {p['java_version']}" + (' or newer' if p['java_version'] != '25' else '')
 options = ''.join(f'<optgroup label="{g}">' + ''.join(
     f'<option value="{p["minecraft_version"]}" data-jar="{p["jar"]}" data-size="{p["size"]}" data-java="{java(p)}"{" data-own" if p.get("own") else ""}>{label(p["minecraft_version"])}</option>' for p in ps)
@@ -101,8 +121,7 @@ for g, ps in groups.items():
     for p in ps:
         small = [java(p).replace(' or newer', '+')] if javas else []
         small += ['your server.jar'] if p.get('own') and not all(own) else []
-        name = re.sub('^(Alpha|Beta) | with Rust$', '', label(p['minecraft_version']))
-        small += ['with Rust'] if 'rust' in p['minecraft_version'] else []
+        name = re.sub('^(Alpha|Beta) ', '', label(p['minecraft_version']))
         rows += (f'<li><a href="/downloads/{p["jar"]}" download aria-label="Download Granite {label(p["minecraft_version"])}">{name}'
                  + ''.join(f'<small>{t}</small>' for t in small) + '</a></li>')
     rows += '</ul></div>'
@@ -133,6 +152,6 @@ first = vs[0]
 fill(os.path.join(DOCS, 'index.html'), {
     'options': options, 'rows': rows, 'panels': panels + '\n    ', 'cores': cores, 'count': str(len(vs)),
     'first': f'<a class="btn" id="dl" href="/downloads/{first["jar"]}" download>Download Granite {first["minecraft_version"]}</a>\n        <p class="fine" id="dl-info">{first["size"]}. Needs {java(first)}.</p>',
-    'build': version,
+    'build': max([version] + [p['mod_version'] for p in vs if 'mod_version' in p], key=lambda v: [int(x) for x in v.split('.')]),
     'cmd': f'<code id="cmd">java -Xms4G -Xmx4G -jar {first["jar"]} nogui</code>'})
 print(len(vs), 'versions,', round(sum(os.path.getsize(os.path.join(OUT, f)) for f in os.listdir(OUT)) / 1e6), 'MB')

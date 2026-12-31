@@ -33,7 +33,7 @@ def rangeOf = { String folder ->
 }
 def covers = { List r, List v -> cmp(r[0], v) <= 0 && cmp(v, r[1]) <= 0 }
 def me = num(project.minecraft_version)
-// Folders called "rust-<versions>" are only compiled with -Prust, for the edition that uses Granite's Rust library (../native).
+// Folders called "rust-<versions>" are for versions with rust=true, which use Granite's Rust library (../native).
 def layers = file('src').listFiles().findAll { it.directory && (!it.name.startsWith('rust-') || project.hasProperty('rust')) && covers(rangeOf(it.name), me) }
     .sort { d -> -known.count { covers(rangeOf(d.name), it) } }
 

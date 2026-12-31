@@ -1,0 +1,3 @@
+# Stronghold positions are kept elsewhere in these versions
+dev/granite/core/RingCache.java
+dev/granite/core/mixin/ChunkGeneratorStructureStateMixin.java
