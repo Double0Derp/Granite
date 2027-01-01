@@ -48,9 +48,9 @@
    "sha512": "21e6c5cbea05e2ebe05b09167b2c7613d441ff5c013560d07921a6a127a82e5573261d5c400c71955a40d52d94941fb816c33f59055a93e1854fed48701dde23"
   },
   {
-   "file": "c2me-fabric-mc1.18.1-0.2.0+alpha.6.55-all.jar",
-   "url": "https://cdn.modrinth.com/data/VSNURh3q/versions/0.2.0%2Balpha.6.55%2B1.18.1/c2me-fabric-mc1.18.1-0.2.0%2Balpha.6.55-all.jar",
-   "sha512": "57baeff4f67b1029b3827b8ec492400b4915c904001d6bc481ee9d3bb82804980d7b1ae815ca045af5ce89296a7dad2fb6bfb38c9b11ebefbfe1ed6d4b95a034"
+   "file": "c2me-fabric-mc1.18.1-0.2.0+alpha.6.55.granite.1.jar",
+   "path": "backports/c2me-fabric-mc1.18.1-0.2.0+alpha.6.55.granite.1.jar",
+   "sha512": "109344ddbb2551df93be74d3946474ce006a379150ab899cb59eccedc36c339f33dca78f43c39f29ccd8b6fea7c607fee2619ff7c673177fffbf5379dbd396a1"
   },
   {
    "file": "starlight-1.0.0+fabric.d0a3220.jar",

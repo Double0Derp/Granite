@@ -45,7 +45,13 @@ def libs():
     return [f for f in sorted(glob.glob(d + '/*.jar')) if 'intermediary' not in f]
 
 
+def names(v):
+    """What Ornithe calls this version: some were released twice."""
+    return next(x for x in VS if x['id'] == v).get('names', v)
+
+
 def feather(v):
+    v = names(v)
     meta = json.load(open(fetch(f'https://meta.ornithemc.net/v3/versions/gen2/feather/{v}', f'feather-{v}.json')))[0]
     b = meta['version']
     return zipfile.ZipFile(fetch(f'{ORN}feather-gen2/{b}/feather-gen2-{b}-mergedv2.jar')).read('mappings/mappings.tiny')
@@ -115,7 +121,7 @@ def launcher():
 
 def server(v):
     c = core(v); d = os.path.join(OUT, v); out = f'{d}/granite-{v}-{MODVER}.jar'; info = next(x for x in VS if x['id'] == v)
-    inter = fetch(f'{ORN}calamus-intermediary-gen2/{v}/calamus-intermediary-gen2-{v}.jar'); services, seen = {}, set()
+    o = names(v); inter = fetch(f'{ORN}calamus-intermediary-gen2/{o}/calamus-intermediary-gen2-{o}.jar'); services, seen = {}, set()
     with zipfile.ZipFile(out + '.tmp', 'w', zipfile.ZIP_DEFLATED) as z:
         def put(n, b):
             if n not in seen: seen.add(n); z.writestr(n, b)

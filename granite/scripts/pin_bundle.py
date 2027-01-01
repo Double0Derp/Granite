@@ -34,6 +34,12 @@ NAMES = {'c2me-fabric': 'C2ME', 'vmp-fabric': 'VMP', 'ferrite-core': 'FerriteCor
 OTHER = {
     'c2me-fabric-mc1.16.5-0.2.0+alpha.5.granite.2.jar': ("C2ME (Granite's own build)", '0.2.0+alpha.5.granite.2', 'MIT', 'https://github.com/Double0Derp/Granite/tree/main/granite/backports/c2me-1.16'),
     'c2me-fabric-mc1.16.1-0.2.0+alpha.5.granite.2.jar': ("C2ME (Granite's own build)", '0.2.0+alpha.5.granite.2', 'MIT', 'https://github.com/Double0Derp/Granite/tree/main/granite/backports/c2me-1.16'),
+    'c2me-fabric-mc1.19.3-0.2.0+alpha.10.0.granite.1.jar': ("C2ME (one scheduler per dimension, by Granite)", '0.2.0+alpha.10.0.granite.1', 'MIT', 'https://github.com/Double0Derp/Granite/tree/main/granite/backports'),
+    'c2me-fabric-mc1.19-0.2.0+alpha.8.2.granite.1.jar': ("C2ME (one scheduler per dimension, by Granite)", '0.2.0+alpha.8.2.granite.1', 'MIT', 'https://github.com/Double0Derp/Granite/tree/main/granite/backports'),
+    'c2me-fabric-mc1.19.1-0.2.0+alpha.8.33.granite.1.jar': ("C2ME (one scheduler per dimension, by Granite)", '0.2.0+alpha.8.33.granite.1', 'MIT', 'https://github.com/Double0Derp/Granite/tree/main/granite/backports'),
+    'c2me-fabric-mc1.18.1-0.2.0+alpha.6.55.granite.1.jar': ("C2ME (one scheduler per dimension, by Granite)", '0.2.0+alpha.6.55.granite.1', 'MIT', 'https://github.com/Double0Derp/Granite/tree/main/granite/backports'),
+    'c2me-fabric-mc1.18.2-0.2.0+alpha.7.40.granite.1.jar': ("C2ME (one scheduler per dimension, by Granite)", '0.2.0+alpha.7.40.granite.1', 'MIT', 'https://github.com/Double0Derp/Granite/tree/main/granite/backports'),
+    'c2me-fabric-mc1.19.2-0.2.0+alpha.9.11.granite.1.jar': ("C2ME (one scheduler per dimension, by Granite)", '0.2.0+alpha.9.11.granite.1', 'MIT', 'https://github.com/Double0Derp/Granite/tree/main/granite/backports'),
     'krypton-mc1.16-0.1.2+granite.1.jar': ("Krypton (Granite's own build)", '0.1.2+granite.1', 'MIT', 'https://github.com/Double0Derp/Granite/tree/main/granite/backports/krypton-1.16'),
     'lithium-fabric-mc1.16-0.5.1+granite.1.jar': ("Lithium (allowed on 1.16 by Granite)", 'mc1.16-0.5.1+granite.1', 'LGPL-3.0-only', 'https://github.com/Double0Derp/Granite/tree/main/granite/backports'),
     'lithium-fabric-mc1.16.1-0.5.1.jar': ('Lithium', 'mc1.16.1-0.5.1', 'LGPL-3.0-only', 'https://github.com/CaffeineMC/lithium-fabric/tree/mc1.16.1-0.5.1'),
