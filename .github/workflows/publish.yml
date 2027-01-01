@@ -22,8 +22,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Check the jars
-        working-directory: docs/downloads
-        run: sha256sum -c SHA256SUMS.txt --quiet
+        run: |
+          if [ ! -d docs/downloads ]; then
+            echo "No jars are committed in docs/downloads any more: the site links to release files. Publish a new release with gh release create (see README)."
+            exit 1
+          fi
+          cd docs/downloads && sha256sum -c SHA256SUMS.txt --quiet
       - name: Publish
         env:
           GH_TOKEN: '${{ github.token }}'

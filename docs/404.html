@@ -28,13 +28,26 @@
   </div>
   <img src="/img/block-640.webp" width="640" height="640" alt="">
 </main>
+
+<footer class="foot">
+  <nav aria-label="Footer">
+    <a href="/">Home</a>
+    <a href="/server/">Guide</a>
+    <a href="/privacy/">Privacy</a>
+    <a href="/terms/">Terms</a>
+    <a href="https://github.com/Double0Derp/Granite/issues">Report a problem</a>
+  </nav>
+  <p>NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p>
+</footer>
 <script>
-// Downloads used to carry Granite's own version in their name: granite-b1.7.3-0.4.3-beta.jar is now granite-beta-1.7.3.jar
-const old = location.pathname.match(/^\/downloads\/granite-(core-mc)?([ab]?)([\w.-]+?)-0\.4\.\d+-beta\.jar$/);
-// 26.2 had a separate jar with Rust for a while; Rust is now part of the normal one.
-const rust = location.pathname.match(/^(\/downloads\/granite-(?:core-)?26\.2)-rust\.jar$/);
-if (rust) location.replace(`${rust[1]}.jar`);
-if (old) location.replace(`/downloads/granite-${old[1] ? 'core-' : ''}${{ a: 'alpha-', b: 'beta-' }[old[2]] || ''}${old[3]}.jar`);
+// Downloads moved to Granite's GitHub release. Old links (/downloads/granite-b1.7.3-0.4.3-beta.jar, the later
+// /downloads/granite-beta-1.7.3.jar, and 26.2's former separate -rust jar) are sent to the same file there.
+const rel = 'https://github.com/Double0Derp/Granite/releases/download/v0.5.0/';
+const path = location.pathname.replace(/^(\/downloads\/granite-(?:core-)?26\.2)-rust\.jar$/, '$1.jar');
+const old = path.match(/^\/downloads\/granite-(core-mc)?([ab]?)([\w.-]+?)-0\.4\.\d+-beta\.jar$/);
+const now = path.match(/^\/downloads\/((?:granite-[\w.-]+\.jar)|SHA256SUMS\.txt)$/);
+if (old) location.replace(`${rel}granite-${old[1] ? 'core-' : ''}${{ a: 'alpha-', b: 'beta-' }[old[2]] || ''}${old[3]}.jar`);
+else if (now) location.replace(rel + now[1]);
 </script>
 </body>
 </html>
