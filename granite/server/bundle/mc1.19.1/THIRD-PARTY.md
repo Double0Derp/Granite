@@ -9,7 +9,7 @@ The following are bundled. Each keeps its own licence. All are unmodified copies
 | ASM | 9.10.1 | BSD-3-Clause | https://asm.ow2.io |
 | Fabric intermediary names | 1.19.1 | CC0-1.0 | https://github.com/FabricMC/intermediary |
 | Lithium | mc1.19.2-0.8.3 | LGPL-3.0-only | https://github.com/caffeinemc/lithium-fabric |
-| C2ME | 0.2.0+alpha.8.33+1.19.1 | LGPL-3.0-only | https://github.com/RelativityMC/C2ME-fabric |
+| C2ME (one scheduler per dimension, by Granite) | 0.2.0+alpha.8.33.granite.1 | MIT | https://github.com/Double0Derp/Granite/tree/main/granite/backports |
 | Starlight | 1.1.1+1.19 | LGPL-3.0-only | https://github.com/PaperMC/Starlight |
 | VMP | 0.2.0+beta.6.41+1.19.1 | MIT | https://github.com/RelativityMC/VMP-fabric |
 | FerriteCore | 5.0.0-fabric | MIT | https://github.com/malte0811/FerriteCore |

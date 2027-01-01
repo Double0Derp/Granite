@@ -345,16 +345,21 @@ public final class Main {
     private static void writeC2meDefaults(List<Path> addMods) {
         boolean c2me = false;
         for (Path p : addMods) if (p.getFileName().toString().startsWith("c2me")) c2me = true;
+        try {
+            Files.createDirectories(Paths.get("config")); // FerriteCore for 1.17 doesn't make this folder itself
+        } catch (IOException e) {
+            log("Could not create the config folder: " + e.getMessage());
+        }
         Path file = Paths.get("config", "c2me.toml");
         if (!c2me || "builtin".equals(BUILD.getProperty("c2meThreads"))) return;
         try {
             if (!Files.exists(file)) {
                 Files.createDirectories(file.getParent());
-                writeString(file, "version = 3\n"
-                    + "defaultGlobalExecutorParallelismExpression = \"" + c2meThreads() + "\"\n"
+                writeString(file, "version = " + BUILD.getProperty("c2meConfig", "3") + "\n"
+                    + c2meThreadSetting()
                     + "[generalOptimizations]\n"
                     + "midTickChunkTasksInterval = " + MID_TICK + "\n"
-                    + ("true".equals(BUILD.getProperty("c2meWorldgen")) ? "[threadedWorldGen]\nenabled = true\n" : ""));
+                    + ("default".equals(BUILD.getProperty("c2meWorldgen")) ? "" : "[threadedWorldGen]\nenabled = " + BUILD.getProperty("c2meWorldgen") + "\n"));
                 return;
             }
             String text = readString(file);
@@ -366,6 +371,13 @@ public final class Main {
         } catch (IOException e) {
             log("Could not write config/c2me.toml: " + e.getMessage());
         }
+    }
+
+    /** C2ME before 1.19.2 takes a plain number. It is only written where C2ME itself would choose a single thread. */
+    private static String c2meThreadSetting() {
+        if (!"number".equals(BUILD.getProperty("c2meThreads")))
+            return "defaultGlobalExecutorParallelismExpression = \"" + c2meThreads() + "\"\n";
+        return Runtime.getRuntime().availableProcessors() < 5 ? "globalExecutorParallelism = 2\n" : "";
     }
 
     /**

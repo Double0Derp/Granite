@@ -73,14 +73,14 @@
   </dl>
 
   <h2 id="rust">World generation in Rust</h2>
-  <p>From 1.20 to 26.2, Granite calculates the terrain's shape and looks up biomes in Rust. Once the server had warmed up, 1,024 new chunks took:</p>
+  <p>From 1.19 to 26.2, Granite calculates the terrain's shape and looks up biomes in Rust. Once the server had warmed up, 1,024 new chunks took:</p>
   <dl>
     <dt>26.2</dt><dd>14–17 s, down from 19–21 s</dd>
     <dt>1.21.1</dt><dd>21–25 s, down from 29–33 s</dd>
     <dt>1.20.1</dt><dd>31–36 s, down from 35–41 s</dd>
   </dl>
   <p>The gain is smaller in the first minutes after a start, and loading existing chunks is as fast as before. We didn't time the other versions with it. Minecraft 26.3 rewrote its terrain code, and there Rust made no difference, so 26.3 and newer don't use it.</p>
-  <p>The world comes out the same. On each of the 23 versions we compared at least 130 million blocks and 3 million biome lookups with Minecraft's own results and found no difference. We ran it on Linux, and checked the calculations for Windows and ARM in emulators. The Mac version is untested. Where the Rust part can't load, the server uses Java and says so in the log. To turn it off, set <code>rust-terrain</code> and <code>rust-biomes</code> to <code>false</code> in <code>config/granite-core.properties</code>.</p>
+  <p>The world comes out the same. On each of the 28 versions we compared at least 130 million blocks and 1 million biome lookups with Minecraft's own results and found no difference. We ran it on Linux, and checked the calculations for Windows and ARM in emulators. The Mac version is untested. Where the Rust part can't load, the server uses Java and says so in the log. To turn it off, set <code>rust-terrain</code> and <code>rust-biomes</code> to <code>false</code> in <code>config/granite-core.properties</code>.</p>
 
   <h2>Settings</h2>
   <p><code>granite.properties</code> switches each built-in mod on or off. <code>config/granite-core.properties</code> does the same for Granite Core's own changes. Both are written on the first start.</p>
