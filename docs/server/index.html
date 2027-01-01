@@ -46,7 +46,11 @@
     <li>Remove <code>fabric-server-launch.jar</code>, or on a hosting panel, change the server jar's name to Granite's.</li>
     <li>Start the server. The first start downloads Mojang's <code>server.jar</code> and checks it against Mojang's published hash.</li>
   </ol>
-  <p>Minecraft 26.1 to 26.4.1 need Java 25. 1.20.5 to 1.21.11 need Java 21 or newer, 1.20 to 1.20.4 need Java 17 or newer, and 1.16.5 and older run on Java 8 or newer. If your Java is too old, Granite says so and stops.</p>
+  <p>Minecraft 26.1 to 26.4.1 need Java 25. 1.20.5 to 1.21.11 need Java 21 or newer, 1.18 to 1.20.4 need Java 17 or newer, 1.17 and 1.17.1 need Java 16 or newer, and 1.16.5 and older run on Java 8 or newer. If your Java is too old, Granite says so and stops.</p>
+
+  <h2 id="v117">1.17 to 1.19.4</h2>
+  <p>These contain the same mods as 1.20, and LazyDFU for a quicker start. C2ME was never made for 1.17, and there are no builds of VMP for 1.17 and 1.17.1 or of Krypton for 1.18, so those jars leave them out.</p>
+  <p>C2ME for 1.18.1 to 1.19.3 could freeze the server when the chunks of two dimensions waited for each other. Granite carries copies where that's fixed. Mojang's own 1.17 server hangs on <code>/save-all flush</code> while entities are loading. Granite fixes that too. We haven't timed these versions yet.</p>
 
   <h2 id="v116">1.16 to 1.16.5</h2>
   <p>All six contain C2ME, Lithium, Phosphor, Krypton and LazyDFU, and they run in full on Java 8. 1.16.5 also has FerriteCore, which saves memory.</p>
@@ -54,7 +58,9 @@
 
   <h2 id="v112">1.12 to 1.12.2</h2>
   <p>These contain Phosphor Legacy for faster lighting, rebuilt for Ornithe, and Granite's own code, which prepares terrain and reads saved chunks on other processor cores. While a player explored new land on 1.12.2, the server's main thread had about a quarter to a third less work. Startup takes about as long as before. Mods need to be made for Ornithe, not for Forge or Legacy Fabric.</p>
-  <p>Mojang's own 1.12.2 server can be taken over through a chat message on older Java versions (the Log4Shell bug). We tried it on Granite's 1.12.2 and 1.16.5 servers, and both ignored it.</p>
+
+  <h2 id="log4shell">Log4Shell</h2>
+  <p>Mojang's original 1.7 to 1.18 servers can be taken over through a chat message (the Log4Shell bug). Fabric Loader, which is in every Granite jar, removes the part that causes it. We sent the message to twelve of Granite's servers between 1.12.2 and 1.18.1, and all of them ignored it. An original server that we tried it on did not.</p>
 
   <h2 id="old">Alpha, Beta and 1.0 to 1.3.2</h2>
   <p>These run on Java 8 or newer. Mojang still offers the 1.2.5, 1.3.1 and 1.3.2 servers, and Granite downloads those itself. For the rest, put your own original server jar in the folder under any name. Granite checks that it's the real one and starts from it. Minecraft's code is never inside a Granite jar.</p>
@@ -62,12 +68,12 @@
   <p>Granite also fixes bugs in the original servers. Alpha 0.1.0 to 0.2.2 and the first 0.2.5 could quit or hang while making a new world, and Beta 1.6.4 could leave a joining player without terrain. Each fix has its own switch in the settings.</p>
 
   <h2>What's inside</h2>
-  <p>For 1.20 and newer:</p>
+  <p>For 1.17 and newer:</p>
   <dl>
     <dt>Granite Core</dt><dd>Loads a <code>/forceload</code> area in parallel, builds a loaded villager's AI once instead of several times, remembers stronghold positions between starts, and skips rewriting chunks nobody changed.</dd>
     <dt>Lithium</dt><dd>Faster game logic.</dd>
     <dt>C2ME</dt><dd>Loads and generates chunks on several threads. Alpha.</dd>
-    <dt>ScalableLux or Starlight</dt><dd>Faster lighting. ScalableLux on 1.21 and newer, Starlight on 1.20 to 1.20.4. Neither exists for 1.20.5 and 1.20.6.</dd>
+    <dt>ScalableLux or Starlight</dt><dd>Faster lighting. ScalableLux on 1.21 and newer, Starlight on 1.17 to 1.20.4. Neither exists for 1.20.5 and 1.20.6.</dd>
     <dt>VMP</dt><dd>Handles many players more efficiently.</dd>
     <dt>FerriteCore and Krypton</dt><dd>Less memory and lighter networking. FerriteCore has no working build for 1.21.2 or 1.20.3, so those jars leave it out.</dd>
   </dl>
@@ -87,7 +93,7 @@
   <p>If one of your mods conflicts with a built-in one, Granite leaves its own out and says so in the log.</p>
 
   <h2>Will it harm my world?</h2>
-  <p>For 1.20 and newer, we check that villagers, blocks and chest contents survive a restart, and that the vanilla server can open the world afterwards. For 1.16 to 1.16.5 we do the same, and a player joins too. For 1.12.2 and older, we compare the new world with one from the original server, restart it, open it in the original server, and have a test player join. For 1.20 to 1.21.11, a player also joins and receives the world around them. Keep backups all the same, and report anything odd on <a href="https://github.com/Double0Derp/Granite/issues">GitHub</a>.</p>
+  <p>For 1.17 and newer, we check that villagers, blocks and chest contents survive a restart, and that the vanilla server can open the world afterwards. For 1.16 to 1.16.5 we do the same, and a player joins too. For 1.12.2 and older, we compare the new world with one from the original server, restart it, open it in the original server, and have a test player join. For 1.17 to 1.21.11, 26.1.1 and 26.1.2, a player also joins and receives the world around them. Keep backups all the same, and report anything odd on <a href="https://github.com/Double0Derp/Granite/issues">GitHub</a>.</p>
 
   <h2 id="method">How we tested</h2>
   <p>Every server got the same world and the same <code>server.properties</code>, and was driven only through console commands, on a machine with 2 CPU cores. Java servers ran with <code>-Xmx3G</code>, on Java 25 (1.20.1 on Java 21). The 1.21.1, 1.20.1 and 1.16.5 worlds were made separately, so compare servers within one version, not versions with each other. Empty servers normally pause after a minute; the test turns that off. Each test ran three times (loading on 1.20.1 six times), with the servers taking turns, so a slow moment on the machine doesn't land on one server only. Plain Fabric is Fabric Loader 0.20.1 with no mods.</p>
